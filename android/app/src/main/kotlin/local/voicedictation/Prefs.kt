@@ -2,12 +2,14 @@ package local.voicedictation
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.LocaleList
 
 class Prefs(context: Context) {
     private val store: SharedPreferences = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
+    /** Language of speech. The first choice is remembered: a later change of the phone's language does not affect it. */
     var lang: String
-        get() = store.getString("lang", null) ?: "ru"
+        get() = store.getString("lang", null) ?: systemLang().also { lang = it }
         set(value) = store.edit().putString("lang", value).apply()
 
     /** Code of the interface language. An empty string means the system language. */
@@ -27,5 +29,12 @@ class Prefs(context: Context) {
         /** Languages of speech. Auto-detection ([AUTO]) confuses similar languages in short phrases, so it comes last. */
         val LANGS = listOf("ru" to "Русский", "en" to "English", "uk" to "Українська")
         const val AUTO = "auto"
+
+        /** The first of the phone's languages that the model knows, otherwise English. */
+        private fun systemLang(): String {
+            val phone = LocaleList.getDefault()
+            val codes = (0 until phone.size()).map { phone[it].language }
+            return codes.firstOrNull { code -> LANGS.any { it.first == code } } ?: "en"
+        }
     }
 }

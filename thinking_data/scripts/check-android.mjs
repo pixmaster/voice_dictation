@@ -14,6 +14,7 @@ const root = join(import.meta.dirname, "../..");
 const out = join(root, "target/check");
 const apk = join(root, "android/app/build/outputs/apk/debug/app-debug.apk");
 const APP = "local.voicedictation";
+const PREFS = "shared_prefs/settings.xml";
 const PORT = 5584; // not the usual 5554, so as not to meet an emulator that is already open
 const SERIAL = `emulator-${PORT}`;
 
@@ -79,22 +80,28 @@ async function startEmulator() {
 	throw new Error(`the emulator did not start: ${avd}`);
 }
 
+const saved = (name) => sh(`run-as ${APP} cat ${PREFS}`).match(`name="${name}">(\\w*)`)?.[1];
+
 async function checkScreen() {
-	for (const [tag, want] of [
-		["en-US", "Interface language"],
-		["ru-RU", "Язык интерфейса"],
-		["de-DE", "Interface language"],
+	let list;
+	for (const [tag, label, speech] of [
+		["en-US", "Interface language", "en"],
+		["ru-RU", "Язык интерфейса", "ru"],
+		["uk-UA", "Interface language", "uk"],
+		["de-DE", "Interface language", "en"],
 	]) {
-		sh(`am force-stop ${APP}; cmd locale set-app-locales ${APP} --user 0 --locales ${tag}`);
+		sh(`am force-stop ${APP}; run-as ${APP} rm -f ${PREFS}`); // as on first launch
+		sh(`cmd locale set-app-locales ${APP} --user 0 --locales ${tag}`);
 		await open();
-		const shown = texts(nodes());
-		check(`system language ${tag}`, shown.includes(want), shown);
+		list = nodes();
+		check(`system language ${tag}`, texts(list).includes(label), texts(list));
+		check("language of speech", saved("lang") === speech, saved("lang"));
 	}
-	tap(nodes().find((n) => n.text === "Same as the system").at);
+	tap(list.find((n) => n.text === "Same as the system").at);
 	await sleep(700);
 	tap(nodes().find((n) => n.text === "Русский").at);
 	await sleep(1200);
-	let list = nodes();
+	list = nodes();
 	check("switched to Russian", texts(list).includes("Язык интерфейса"), texts(list));
 	const described = list.filter((n) => n.description).map((n) => n.description);
 	check("button description", described.includes("Нажмите и говорите"), described);
@@ -144,8 +151,8 @@ async function checkServices(list) {
 	await sleep(2000);
 	screenshot("android-4-floating-en.png");
 	check("the process is the same", pid !== "" && sh(`pidof ${APP}`) === pid, pid);
-	const saved = sh(`run-as ${APP} cat shared_prefs/settings.xml`).match(/name="ui_lang">(\w*)/)?.[1];
-	check("saved", saved === "en", saved);
+	check("saved", saved("ui_lang") === "en", saved("ui_lang"));
+	check("the language of speech is the same", saved("lang") === "en", saved("lang"));
 }
 
 if (!existsSync(apk)) {

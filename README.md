@@ -22,7 +22,7 @@ The hotkey has two modes, which you switch in the settings:
 
 The settings window also lets you choose the microphone, the key combination and the language. If pasting into the active field is turned off, the text is only copied to the clipboard. It also stays in the clipboard after pasting.
 
-It is better to choose the language explicitly: automatic detection sometimes confuses Russian and Ukrainian.
+On first launch, the language of speech is the system language, or English if the program cannot recognize it. Automatic detection is also available, but it sometimes confuses Russian and Ukrainian, so it is better to choose the language explicitly.
 
 A single recording lasts at most 10 minutes, after which it stops and is recognized automatically.
 

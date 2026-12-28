@@ -134,6 +134,8 @@ async function checkAll() {
 	const first = await settings.run(language);
 	check("translated", first, /^(ru|en)$/);
 	check("selected", await settings.run(`document.getElementById("ui_lang").value`), "");
+	const speech = await settings.run(`document.getElementById("lang").value`);
+	check("language of speech", speech, first === "ru" ? "ru" : /^(en|uk)$/);
 
 	for (const [code, idle, label] of [
 		["ru", /^Нажмите и говорите/, "Запись"],

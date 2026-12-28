@@ -37,8 +37,15 @@ impl Lang {
     /// The system language, or English if there is no translation into it.
     #[cfg(not(target_os = "android"))] // there the app passes the language itself
     pub fn system() -> Lang {
-        sys_locale::get_locale().and_then(|tag| Lang::from_tag(&tag)).unwrap_or(Lang::En)
+        Lang::from_tag(&system_code()).unwrap_or(Lang::En)
     }
+}
+
+/// Code of the system language without the region, for example `uk`. Empty if it is unknown.
+#[cfg(not(target_os = "android"))]
+pub fn system_code() -> String {
+    let tag = sys_locale::get_locale().unwrap_or_default();
+    tag.split('-').next().unwrap_or_default().to_ascii_lowercase()
 }
 
 pub fn current() -> Lang {

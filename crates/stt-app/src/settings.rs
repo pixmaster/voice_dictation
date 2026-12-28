@@ -2,8 +2,9 @@ use std::path::Path;
 
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
-use stt_core::i18n::Lang;
+use stt_core::i18n::{self, Lang};
 
+use crate::langs;
 use crate::mic::Microphone;
 
 /// Language value meaning "detect from the recording".
@@ -12,7 +13,8 @@ pub const AUTO: &str = "auto";
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
-    /// Auto-detection confuses similar languages in short phrases, so a language is set by default.
+    /// Language of speech. On first launch it is chosen by the system one, not `AUTO`: auto-detection confuses
+    /// similar languages in short phrases.
     pub lang: String,
     /// Insert the text into the active field, not just the clipboard.
     pub paste: bool,
@@ -31,7 +33,7 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Settings {
-            lang: "ru".into(),
+            lang: speech_lang(&i18n::system_code()).into(),
             paste: true,
             mic: None,
             hotkey: "Ctrl+Alt+D".into(),
@@ -60,9 +62,21 @@ impl Settings {
     }
 }
 
+/// The language of speech for a system language, or English if the model does not know it.
+fn speech_lang(system: &str) -> &'static str {
+    langs().into_iter().map(|(code, _)| code).find(|code| *code == system).unwrap_or("en")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn speech_follows_the_system_language() {
+        for (system, speech) in [("ru", "ru"), ("en", "en"), ("uk", "uk"), ("de", "en"), ("c", "en"), ("", "en")] {
+            assert_eq!(speech_lang(system), speech, "{system}");
+        }
+    }
 
     #[test]
     fn survives_round_trip_and_bad_files() {

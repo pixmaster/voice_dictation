@@ -71,6 +71,7 @@ xdotool key Return
 sleep 1.5
 check "window title, switched" "$(xdotool getwindowname "$settings")" "Voice Dictation: настройки"
 check "saved" "$(grep -ho '"ui_lang": "[a-z]*"' "$XDG_CONFIG_HOME"/*/settings.json)" '"ui_lang": "ru"'
+check "language of speech, de_DE" "$(grep -ho '"lang": "[a-z]*"' "$XDG_CONFIG_HOME"/*/settings.json)" '"lang": "en"'
 menu linux-menu-ru.png
 
 [ $failed = 0 ] && echo "ALL OK" || echo "FAILED"

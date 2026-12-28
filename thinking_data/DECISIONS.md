@@ -15,7 +15,7 @@ This file describes the present: when a decision changes, correct it here instea
 
 ## Languages
 
-- **Speech:** Russian by default, not auto-detection, which confuses Russian and Ukrainian. Measurements are in [README.md](../README.md#quality-and-speed): for Russian, WER is 8.9% with the language set and 12.2% with auto-detection.
+- **Speech:** on first launch the system language, or English if the model does not know it. After that only the user changes it. Not auto-detection, which confuses Russian and Ukrainian. Measurements are in [README.md](../README.md#quality-and-speed): for Russian, WER is 8.9% with the language set and 12.2% with auto-detection.
 - **Interface:** Russian and English for now. The system language by default, English if there is no translation into it; can be changed in the settings.
 - **"System language" on Windows** means the display language, not the regional format: they often differ.
 - **Texts are Rust structs, not a library with translation files.** There are few of them, and this way a missing translation or a wrong parameter does not compile.

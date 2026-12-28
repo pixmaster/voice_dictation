@@ -41,7 +41,7 @@ Crates in `crates/`:
 - `stt-app`: the Tauri 2 widget for Windows and Linux; the program it builds is called `voice-dictation`.
 - `stt-android`: a JNI wrapper around `stt-core` with the models embedded through `include_bytes!`. The Kotlin app itself is in `android/`; Gradle calls cargo through the `CargoBuild` task.
 
-tinyasr recognizes exactly one language at a time. Auto-detection confuses Russian and Ukrainian, so the default is `ru`, not `auto`.
+tinyasr recognizes exactly one language at a time. Auto-detection confuses Russian and Ukrainian, so the default is the system language (English if the model does not know it), not `auto`. Only the `stt` program defaults to `auto`.
 
 ### Interface language
 

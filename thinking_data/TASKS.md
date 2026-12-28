@@ -4,7 +4,6 @@ Only what is open: remove a task when it is done. Decisions and their reasons ar
 
 ## Waiting for the author
 
-- **Language of speech on first launch.** It is always Russian, even when the interface is English. Should it follow the system language too?
 - **A real phone.** The Android app has only been tested in an emulator.
 - **The menu on Windows.** Look at it in both languages: the scripts do not open it, because it takes focus. On Linux the same menu is translated correctly.
 
