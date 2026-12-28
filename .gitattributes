@@ -1,0 +1,4 @@
+# Scripts run on Linux and in WSL from the Windows working copy, and they break with CRLF line endings.
+*.sh text eol=lf
+android/gradlew text eol=lf
+*.bat text eol=crlf

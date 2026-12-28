@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="idle">#D92D2D</color>
+    <color name="recording">#A80F0F</color>
+    <color name="busy">#5A5A5A</color>
+    <color name="done">#1F8F4A</color>
+</resources>

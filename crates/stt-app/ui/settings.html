@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Настройки</title>
+<link rel="stylesheet" href="settings.css">
+<script src="settings.js" defer></script>
+</head>
+<body>
+<label for="mic">Микрофон</label>
+<select id="mic"></select>
+
+<label for="hotkey">Горячая клавиша</label>
+<div>
+	<div class="row">
+		<button id="hotkey" type="button"></button>
+		<button id="off" type="button">Отключить</button>
+	</div>
+	<p id="note" role="status"></p>
+	<select id="mode" aria-label="Режим горячей клавиши">
+		<option value="">Нажать, чтобы начать, и ещё раз, чтобы закончить</option>
+		<option value="hold">Держать, пока говорите</option>
+	</select>
+</div>
+
+<label for="lang">Язык речи</label>
+<select id="lang"></select>
+
+<span></span>
+<label class="check"><input id="paste" type="checkbox"> Сразу вставлять текст в активное поле</label>
+
+<p class="hint">Изменения сохраняются сразу. Текст всегда остаётся в буфере обмена.</p>
+</body>
+</html>

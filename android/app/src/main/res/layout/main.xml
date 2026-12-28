@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fitsSystemWindows="true">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+
+        <LinearLayout style="@style/Row">
+            <LinearLayout style="@style/Label">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/mic_title" android:textSize="18sp" />
+            </LinearLayout>
+            <Button android:id="@+id/allow_mic" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/allow" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Row">
+            <LinearLayout style="@style/Label">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/voice_title" android:textSize="18sp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/voice_about" android:textColor="?android:attr/textColorSecondary" />
+            </LinearLayout>
+            <Button android:id="@+id/enable_voice" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/enable" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Row">
+            <LinearLayout style="@style/Label">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/floating_title" android:textSize="18sp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/floating_about" android:textColor="?android:attr/textColorSecondary" />
+            </LinearLayout>
+            <Button android:id="@+id/enable_floating" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/enable" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Row">
+            <LinearLayout style="@style/Label">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/language" android:textSize="18sp" />
+                <Spinner android:id="@+id/language" android:layout_width="match_parent" android:layout_height="48dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <local.voicedictation.MicButton android:id="@+id/mic"
+            android:layout_width="160dp" android:layout_height="160dp" android:layout_gravity="center_horizontal" />
+
+        <EditText android:id="@+id/text"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="top" android:hint="@string/try_hint" android:inputType="textMultiLine|textCapSentences" android:minLines="3" />
+    </LinearLayout>
+</ScrollView>

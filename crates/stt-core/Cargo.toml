@@ -1,0 +1,13 @@
+[package]
+name = "stt-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow = "1.0.105"
+flate2 = "1.2.0"
+rubato = "5.2.0"
+symphonia = { version = "0.6.1", default-features = false, features = ["wav", "pcm", "adpcm", "mp3", "aac", "isomp4", "flac", "ogg", "vorbis", "mkv"] }
+tinyasr = { path = "../../tinyasr" }

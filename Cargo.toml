@@ -1,0 +1,20 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+# Third-party repository with its own history: used as a path dependency, not as a workspace member.
+exclude = ["tinyasr"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later" # required by the tinyasr license
+publish = false
+
+# The profile in tinyasr/Cargo.toml does not apply to a dependency. All the heavy work is inside that one crate,
+# so only it needs codegen-units = 1, and everything else builds quickly.
+[profile.release.package.tinyasr]
+codegen-units = 1
+
+# Without optimization, recognition is too slow even for debugging.
+[profile.dev.package."*"]
+opt-level = 3

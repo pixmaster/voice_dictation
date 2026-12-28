@@ -1,0 +1,16 @@
+package local.voicedictation
+
+/** The Rust core (crates/stt-android). Calls take a long time: never make them from the main thread. */
+object Stt {
+    const val SAMPLE_RATE = 16_000
+
+    init {
+        System.loadLibrary("stt_android")
+    }
+
+    /** Loads the model if it is not loaded yet. */
+    @JvmStatic external fun load()
+
+    /** [pcm]: mono 16 kHz. An empty string means there is no speech. */
+    @JvmStatic external fun transcribe(pcm: FloatArray, lang: String): String
+}

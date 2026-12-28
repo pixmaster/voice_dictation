@@ -1,0 +1,19 @@
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; user-select: none; }
+body { display: grid; place-items: center; }
+button {
+	--level: 0;
+	/* Fractions of the window, not pixels: Windows text scaling changes the pixel size inside the WebView. */
+	width: 72vmin; height: 72vmin; padding: 0; border: 0; border-radius: 50%;
+	display: grid; place-items: center; cursor: pointer; color: #fff; background: #d92d2d;
+	box-shadow: 0 1px 4px #0006, 0 0 0 calc(var(--level) * 13vmin) #ff3b3b66;
+	transition: background .15s, box-shadow .08s linear;
+}
+[data-state=idle]:hover { background: #ef3a3a; }
+svg { width: 50%; height: 50%; }
+svg > * { display: none; }
+[data-state=idle] .mic, [data-state=recording] .stop, [data-state=done] .done, [data-state=error] .error { display: inline; }
+[data-state=loading] .wait, [data-state=processing] .wait { display: inline; transform-origin: 12px 12px; animation: spin .8s linear infinite; }
+[data-state=recording] { background: #a80f0f; }
+[data-state=loading], [data-state=processing], [data-state=error] { background: #5a5a5a; }
+[data-state=done] { background: #1f8f4a; }
+@keyframes spin { to { transform: rotate(360deg); } }

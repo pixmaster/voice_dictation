@@ -1,0 +1,10 @@
+/target/
+/tinyasr/
+/dist/
+/crates/stt-app/gen/
+/android/.gradle/
+/android/.kotlin/
+/android/build/
+/android/app/build/
+/android/local.properties
+node_modules/

@@ -1,0 +1,7 @@
+//! Recognition core: sound from a file or microphone -> text. Shared by the command line, the widget and Android.
+
+pub mod audio;
+mod engine;
+
+pub use engine::{Engine, join_words};
+pub use tinyasr::{DEFAULT_BEAM, SAMPLE_RATE, Word};

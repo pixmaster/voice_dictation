@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "voice" mode: the microphone key opens such an input method in keyboards that support it. -->
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="local.voicedictation.MainActivity">
+    <subtype android:label="@string/voice_input" android:imeSubtypeMode="voice" android:isAuxiliary="true" />
+</input-method>

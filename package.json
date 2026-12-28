@@ -1,0 +1,21 @@
+{
+  "name": "voice_dictation",
+  "version": "1.0.0",
+  "description": "Dictation into any program: record, recognize on the device, insert the text",
+  "author": {
+    "name": "Egor Shumov",
+    "email": "pixmaster.vin@gmail.com"
+  },
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "cargo run --release -p stt-app",
+    "build": "cargo build --release",
+    "build:linux": "wsl bash scripts/build-linux.sh",
+    "build:android": "cd android && .\\gradlew assembleDebug",
+    "test": "cargo test --release",
+    "lint": "cargo clippy --release --all-targets --all-features -- -D warnings && cargo fmt --check",
+    "format": "cargo fmt"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "files.eol": "\n",
+  "editor.renderWhitespace": "all",
+  "[javascript]": {
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+    "editor.insertSpaces": false
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+    "editor.insertSpaces": false
+  },
+  "[json]": {
+    "editor.defaultFormatter": "vscode.json-language-features",
+    "editor.insertSpaces": true
+  },
+  "[html]": {
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+    "editor.insertSpaces": false
+  },
+  "eslint.validate": [
+    "javascript",
+    "javascriptreact",
+    "html"
+  ],
+  "eslint.probe": [
+    "javascript",
+    "javascriptreact",
+    "html"
+  ],
+  "eslint.run": "onSave",
+  "eslint.format.enable": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.fixAll.stylelint": "explicit"
+  },
+  "jestrunner.vitestCommand": "npm test",
+  "workbench.colorCustomizations": {
+    "tab.activeBackground": "#015255",
+    "sash.hoverBorder": "#2f5b87",
+    "activityBar.foreground": "#e7e7e7",
+    "activityBarBadge.foreground": "#e7e7e7",
+    "statusBar.foreground": "#e7e7e7",
+    "statusBarItem.remoteForeground": "#e7e7e7",
+    "titleBar.activeForeground": "#e7e7e7",
+    "activityBar.inactiveForeground": "#e7e7e799",
+    "commandCenter.border": "#e7e7e799",
+    "titleBar.inactiveForeground": "#e7e7e799",
+    "activityBarBadge.background": "#2c5e74",
+    "activityBar.activeBackground": "#285b7b",
+    "activityBar.background": "#4c0254",
+    "statusBarItem.hoverBackground": "#993baa",
+    "statusBar.background": "#63036e",
+    "statusBarItem.remoteBackground": "#63036e",
+    "titleBar.activeBackground": "#63036e",
+    "titleBar.inactiveBackground": "#63036e99"
+  }
+}
