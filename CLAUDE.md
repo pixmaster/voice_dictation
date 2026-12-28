@@ -18,8 +18,8 @@ Write documentation and comments in English. Everything the user sees is transla
 npm start                # the widget: cargo run --release -p stt-app
 npm run build            # Windows: voice-dictation.exe and stt.exe
 npm run build:linux      # through WSL, an archive; on Linux itself: bash scripts/build-linux.sh
-npm run build:android    # APK; needs ANDROID_HOME or android/local.properties
-npm run release          # all three in turn, from Windows; stops at the first failure
+npm run build:android    # signed APK; needs ANDROID_HOME or android/local.properties, and the key password there
+npm run release          # empties release/, then all three in turn, from Windows; stops at the first failure
 npm test
 npm run lint             # clippy with -D warnings and cargo fmt --check
 cargo test --release -p stt-app hotkey::tests::accepts_only_safe_combinations   # a single test
@@ -30,6 +30,7 @@ cargo run --release -p stt-cli -- -l ru recording.wav                           
 - The three builds put their results in `release/`, with the version in the file name. `target/release/` is cargo's own folder: `npm start` and the test build use it.
 - The version is in `package.json`. `.githooks/pre-commit` runs `scripts/bump-version.mjs`, which raises the patch number on every commit and copies the version to `Cargo.toml` and `Cargo.lock`; Gradle reads `package.json` itself. Do not raise it by hand, except for minor and major.
 - A running `voice-dictation.exe` blocks its own rebuild: close the program first.
+- Builds do not show warnings (`.cargo/config.toml`), because tinyasr has its own; check our code with `npm run lint`.
 - The `ui/` folder is embedded into the exe, so changes to HTML, CSS or JS need a rebuild.
 - Code under `cfg(target_os = "linux")` and `cfg(target_os = "android")` is not compiled on Windows, so `npm run lint` does not see it. After changing it, run clippy in WSL (with its own `CARGO_TARGET_DIR`, as in `scripts/build-linux.sh`) or `npm run build:android`.
 
@@ -72,6 +73,7 @@ The button (`toggle`) and the hotkey send a `dictation::Command` into a channel.
 - `VoiceInput`: an input method (IME). It starts recording on its own, inserts the text and returns to the previous keyboard.
 - `FloatingButton`: an accessibility service with a button above other apps. While recording it becomes a foreground service of type `microphone`; it inserts text through the clipboard and `ACTION_PASTE`.
 - Shared recording and recognition are in `Dictation`, calls into Rust in `Stt`.
+- `release/` gets only the release APK, for phones. The debug APK, with x86_64 for the emulator, is built with `gradlew assembleDebug` and stays in `android/app/build/`.
 - The internet permission is absent on purpose. AndroidX and Compose are not used.
 
 ## Testing the interface

@@ -1,6 +1,6 @@
 {
   "name": "voice_dictation",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Dictation into any program: record, recognize on the device, insert the text",
   "author": {
     "name": "Egor Shumov",
@@ -13,8 +13,8 @@
     "start": "cargo run --release -p stt-app",
     "build": "node scripts/build-windows.mjs",
     "build:linux": "wsl bash scripts/build-linux.sh",
-    "build:android": "cd android && .\\gradlew assembleDebug",
-    "release": "npm run build && npm run build:linux && npm run build:android",
+    "build:android": "cd android && .\\gradlew assembleRelease",
+    "release": "node -e \"fs.rmSync('release', { recursive: true, force: true })\" && npm run build && npm run build:linux && npm run build:android",
     "test": "cargo test --release",
     "lint": "cargo clippy --release --all-targets --all-features -- -D warnings && cargo fmt --check",
     "format": "cargo fmt"

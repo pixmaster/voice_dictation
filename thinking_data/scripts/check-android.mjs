@@ -1,6 +1,6 @@
 // Checks the Android app in the emulator: language by the system one, switching it in the app, and the services that
 // keep running meanwhile. Takes about 100 seconds, a third of them to start the emulator.
-//   npm run build:android
+//   cd android && .\gradlew assembleDebug
 //   node thinking_data/scripts/check-android.mjs [AVD name]
 // Starts its own emulator without a window and with -read-only: nothing is left in the AVD, and a connected phone is
 // not touched. Needs an AVD with Android 13 or newer (`cmd locale`) and a 1080x2400 screen.
@@ -156,7 +156,7 @@ async function checkServices(list) {
 }
 
 if (!existsSync(apk)) {
-	console.log("No APK: run npm run build:android first");
+	console.log("No APK. The command is at the top of this script.");
 	process.exit(2);
 }
 mkdirSync(out, { recursive: true });

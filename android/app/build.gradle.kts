@@ -1,5 +1,6 @@
 import com.android.build.api.artifact.SingleArtifact
 import groovy.json.JsonSlurper
+import java.util.Properties
 import javax.inject.Inject
 import org.gradle.process.ExecOperations
 
@@ -10,6 +11,11 @@ val minApi = 31
 /** One version for all platforms, in package.json. scripts/bump-version.mjs raises it on every commit. */
 val appVersion = providers.fileContents(rootProject.layout.projectDirectory.file("../package.json")).asText
     .map { (JsonSlurper().parseText(it) as Map<*, *>)["version"] as String }.get()
+
+/** This computer only, not in git: the SDK path and the passwords of the signing key. */
+val localProperties = Properties().apply {
+    providers.fileContents(rootProject.layout.projectDirectory.file("local.properties")).asText.orNull?.let { load(it.reader()) }
+}
 
 android {
     namespace = "local.voicedictation"
@@ -26,6 +32,18 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+    signingConfigs {
+        create("release") {
+            storeFile = file("release-key.p12")
+            // null, not "": then the build stops and names the missing property.
+            storePassword = localProperties.getProperty("release.store.password").orEmpty().ifEmpty { null }
+            keyAlias = "voice_dictation"
+            keyPassword = localProperties.getProperty("release.key.password").orEmpty().ifEmpty { storePassword }
+        }
+    }
+    buildTypes {
+        release { signingConfig = signingConfigs.getByName("release") }
     }
 }
 
@@ -75,11 +93,13 @@ androidComponents {
         }
         variant.sources.jniLibs?.addGeneratedSourceDirectory(task, CargoBuild::out)
 
-        // The builds for all platforms are collected in release/ at the root of the repository.
+        // The builds for all platforms are collected in release/ at the root of the repository. The debug APK is only for
+        // the emulator and for testing, so it stays in app/build.
+        if (variant.debuggable) return@onVariants
         val copyApk = tasks.register<Copy>("copy${name}Apk") {
             from(variant.artifacts.get(SingleArtifact.APK)) { include("*.apk") }
             into(rootProject.layout.projectDirectory.dir("../release"))
-            rename("app-(.*)\\.apk", "voice-dictation-android-$1_v$appVersion.apk")
+            rename("app-release\\.apk", "voice-dictation-android_v$appVersion.apk")
         }
         tasks.matching { it.name == "assemble$name" }.configureEach { dependsOn(copyApk) }
     }

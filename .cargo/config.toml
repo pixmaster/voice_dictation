@@ -1,0 +1,4 @@
+# tinyasr is a path dependency, so cargo shows its warnings in every build, and we do not edit it.
+# This hides the warnings in our crates too, but `npm run lint` still turns them into errors.
+[build]
+warnings = "allow"

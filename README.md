@@ -47,7 +47,7 @@ Run the commands from the repository root. All builds end up in the `release` fo
 | --- | --- | --- |
 | Windows | `npm run build` | `voice-dictation_v0.1.0.exe` and the command-line `stt_v0.1.0.exe` |
 | Linux | `npm run build:linux` | `voice-dictation-linux-x86_64_v0.1.0.tar.gz` |
-| Android | `npm run build:android` | `voice-dictation-android-debug_v0.1.0.apk` |
+| Android | `npm run build:android` | `voice-dictation-android_v0.1.0.apk` |
 | All of them, from Windows | `npm run release` | everything above |
 
 npm is only used to store the commands, so `npm install` is not needed. The commands themselves are in [package.json](package.json).
@@ -60,7 +60,7 @@ All platforms share the version from `package.json`. A git hook raises its last 
 git config core.hooksPath .githooks
 ```
 
-To raise another number, run `npm version minor --no-git-tag-version` (or `major`) and add `package.json` to the commit: the hook keeps a version that is already higher. Builds of earlier versions stay in `release` until you delete them.
+To raise another number, run `npm version minor --no-git-tag-version` (or `major`) and add `package.json` to the commit: the hook keeps a version that is already higher. `npm run release` empties the `release` folder first; the commands for a single platform leave earlier versions there.
 
 ### First step: tinyasr and the models
 
@@ -111,9 +111,19 @@ The SDK path comes from `ANDROID_HOME` or from the file `android/local.propertie
 sdk.dir=C\:\\Users\\<name>\\AppData\\Local\\Android\\Sdk
 ```
 
-`npm run build:android` works on Windows. On Linux, use `cd android && sh gradlew assembleDebug`.
+`npm run build:android` works on Windows. On Linux, use `cd android && sh gradlew assembleRelease`.
 
-To install on a connected phone: `adb install -r release/voice-dictation-android-debug_v0.1.0.apk`. The models are already inside the APK. It is about 80 MB because it also includes the emulator version. `gradlew assembleRelease` builds only the phone version, about 40 MB (`voice-dictation-android-release-unsigned_v0.1.0.apk`), but you have to sign that APK with your own key before installing it.
+The APK is signed with the key `android/app/release-key.p12` (alias `voice_dictation`). The key and its password are not in the repository: put the file in place and add the password to `android/local.properties`, with every `\` in it doubled:
+
+```properties
+release.store.password=...
+# only if the key itself has a different password
+release.key.password=
+```
+
+Without the key or the password the build stops with an error. To try the app without the key, build it with `gradlew assembleDebug`: the result is `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+To install on a connected phone: `adb install -r release/voice-dictation-android_v0.1.0.apk`. The models are already inside the APK. It is about 40 MB; the debug APK is about 80 MB because it also includes the emulator version. The two are signed with different keys, so remove one before installing the other.
 
 ### Checks
 
