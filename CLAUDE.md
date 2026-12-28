@@ -4,6 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Dictation into any program: record, recognize on the device, insert the text into the active field. Setup, build requirements and limitations are in [README.md](README.md).
 
+`thinking_data/` holds what the code does not show. Read it before changing behavior, and keep it up to date without being reminded: correct entries in place, do not add history.
+
+- [thinking_data/DECISIONS.md](thinking_data/DECISIONS.md): decisions with their reasons, and measurements.
+- [thinking_data/TASKS.md](thinking_data/TASKS.md): open tasks, questions for the author, and what was decided against.
+- `thinking_data/scripts/`: checks and other working scripts. The purpose and the command are at the top of each one.
+
 Write documentation and comments in English. Everything the user sees is translated, see "Interface language"; what only a developer sees (panics, `eprintln!` about internal failures, tests) is in English.
 
 ## Commands
@@ -67,7 +73,13 @@ The button (`toggle`) and the hotkey send a `dictation::Command` into a channel.
 
 ## Testing the interface
 
-The program uses the mouse, focus, clipboard and microphone of whoever is at the computer, so test it without touching them:
+The program uses the mouse, focus, clipboard and microphone of whoever is at the computer, so test it without touching them. There are ready checks in `thinking_data/scripts/`; extend them instead of writing new ones:
+
+- `check-widget.mjs`: the widget on Windows, through CDP. Needs the test build below.
+- `check-linux.sh`: the widget on Linux under Xvfb, also through WSL.
+- `check-android.mjs`: the app in its own emulator without a window.
+
+The test build:
 
 ```bash
 TAURI_CONFIG='{"identifier":"local.voice-dictation.test"}' cargo build --release -p stt-app --features fake-mic

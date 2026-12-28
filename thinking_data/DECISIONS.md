@@ -1,0 +1,26 @@
+# Decisions
+
+What has been decided and why, and what is known from measurements. How the code works is in [CLAUDE.md](../CLAUDE.md), open questions are in [TASKS.md](TASKS.md).
+
+This file describes the present: when a decision changes, correct it here instead of adding a new entry below. The history is in git.
+
+## Purpose and platforms
+
+- **Dictation into any program, not an editor of transcripts.** The button stays above all windows and never takes focus; the text goes to the clipboard and, if enabled, straight into the active field. Check every interface decision against this scenario.
+- **Windows, Linux and Android are equally important.** Android has two modes, voice input (IME) and the floating button, in native code in `android/`.
+- **Android 12 is the oldest supported version** (`minSdk` 31). The floating button uses functions that appeared only in Android 11, without a replacement for older versions.
+- **The hotkey has two modes:** press to start and press again to stop, or hold while speaking.
+- **License:** GPL-3.0-or-later, required by tinyasr.
+- **Name:** Voice Dictation, identifier `local.voice-dictation`, program `voice-dictation`. The crate is still called `stt-app`, and the project was once called `transcript_audio`.
+
+## Languages
+
+- **Speech:** Russian by default, not auto-detection, which confuses Russian and Ukrainian. Measurements are in [README.md](../README.md#quality-and-speed): for Russian, WER is 8.9% with the language set and 12.2% with auto-detection.
+- **Interface:** Russian and English for now. The system language by default, English if there is no translation into it; can be changed in the settings.
+- **"System language" on Windows** means the display language, not the regional format: they often differ.
+- **Texts are Rust structs, not a library with translation files.** There are few of them, and this way a missing translation or a wrong parameter does not compile.
+- **Android has its own language switch** instead of the system per-app one, which appeared only in Android 13.
+
+## Testing
+
+- **Tests do not touch the mouse, focus or clipboard of whoever is at the computer** without asking first. A test once moved the cursor while the author was working: the author moved it back, and the test failed too. Use the scripts in `scripts/`; ask the author to check a real click and real pasting.

@@ -1,0 +1,180 @@
+// Checks the Android app in the emulator: language by the system one, switching it in the app, and the services that
+// keep running meanwhile. Takes about 100 seconds, a third of them to start the emulator.
+//   npm run build:android
+//   node thinking_data/scripts/check-android.mjs [AVD name]
+// Starts its own emulator without a window and with -read-only: nothing is left in the AVD, and a connected phone is
+// not touched. Needs an AVD with Android 13 or newer (`cmd locale`) and a 1080x2400 screen.
+// Screenshots: target/check/android-*.png; the services are not read by the script, so look at them.
+import { execFileSync, spawn } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+
+const root = join(import.meta.dirname, "../..");
+const out = join(root, "target/check");
+const apk = join(root, "android/app/build/outputs/apk/debug/app-debug.apk");
+const APP = "local.voicedictation";
+const PORT = 5584; // not the usual 5554, so as not to meet an emulator that is already open
+const SERIAL = `emulator-${PORT}`;
+
+function sdkFolder() {
+	if (process.env.ANDROID_HOME) return process.env.ANDROID_HOME;
+	const line = readFileSync(join(root, "android/local.properties"), "utf8").match(/^sdk\.dir=(.*)$/m)[1];
+	return line.trim().replace(/\\(.)/g, "$1");
+}
+
+const sdk = sdkFolder();
+const adb = (...args) =>
+	execFileSync(join(sdk, "platform-tools/adb"), ["-s", SERIAL, ...args], {
+		stdio: ["ignore", "pipe", "pipe"],
+		timeout: 60_000,
+		maxBuffer: 1 << 26,
+	});
+const sh = (command) => adb("shell", `${command} 2>&1 || true`).toString().trim();
+
+let failed = 0;
+const seconds = () => `${Math.round(performance.now() / 1000)} s`.padStart(5);
+function check(name, ok, got) {
+	if (!ok) failed++;
+	console.log(seconds(), ok ? "ok  " : "FAIL", name, JSON.stringify(got));
+}
+
+/** What is on the screen. */
+function nodes() {
+	const xml = sh("uiautomator dump /sdcard/w.xml >/dev/null; cat /sdcard/w.xml");
+	return [...xml.matchAll(/<node [^>]*>/g)].map(([node]) => {
+		const get = (name) => node.match(` ${name}="([^"]*)"`)[1];
+		const [left, top, right, bottom] = get("bounds").match(/\d+/g).map(Number);
+		return {
+			text: get("text"),
+			description: get("content-desc"),
+			id: get("resource-id").split("/").pop(),
+			at: [Math.round((left + right) / 2), Math.round((top + bottom) / 2)],
+		};
+	});
+}
+const texts = (list) => list.map((n) => n.text).filter(Boolean);
+const tap = ([x, y]) => sh(`input tap ${x} ${y}`);
+const screenshot = (name) => writeFileSync(join(out, name), adb("exec-out", "screencap", "-p"));
+const back = () => sh("input keyevent BACK");
+
+async function open() {
+	sh(`am start -W -n ${APP}/.MainActivity`);
+	await sleep(500);
+}
+
+async function startEmulator() {
+	const emulator = join(sdk, "emulator/emulator");
+	const avd = process.argv[2] ?? execFileSync(emulator, ["-list-avds"]).toString().trim().split(/\s+/)[0];
+	const flags = ["-port", PORT, "-no-window", "-no-audio", "-no-boot-anim", "-read-only", "-no-snapshot-save"];
+	const child = spawn(emulator, ["-avd", avd, ...flags.map(String)], { stdio: "ignore" });
+	for (let i = 0; i < 120; i++) {
+		if (child.exitCode !== null) break;
+		try {
+			if (adb("shell", "getprop sys.boot_completed").toString().trim() === "1") return child;
+		} catch {} // not connected yet
+		await sleep(1000);
+	}
+	child.kill();
+	throw new Error(`the emulator did not start: ${avd}`);
+}
+
+async function checkScreen() {
+	for (const [tag, want] of [
+		["en-US", "Interface language"],
+		["ru-RU", "Язык интерфейса"],
+		["de-DE", "Interface language"],
+	]) {
+		sh(`am force-stop ${APP}; cmd locale set-app-locales ${APP} --user 0 --locales ${tag}`);
+		await open();
+		const shown = texts(nodes());
+		check(`system language ${tag}`, shown.includes(want), shown);
+	}
+	tap(nodes().find((n) => n.text === "Same as the system").at);
+	await sleep(700);
+	tap(nodes().find((n) => n.text === "Русский").at);
+	await sleep(1200);
+	let list = nodes();
+	check("switched to Russian", texts(list).includes("Язык интерфейса"), texts(list));
+	const described = list.filter((n) => n.description).map((n) => n.description);
+	check("button description", described.includes("Нажмите и говорите"), described);
+	sh(`am force-stop ${APP}`);
+	await open();
+	list = nodes();
+	check("survives a restart", texts(list).includes("Язык интерфейса"), texts(list));
+	return list;
+}
+
+/** The floating button and voice input stay alive while the language changes from Russian to English. */
+async function checkServices(list) {
+	const at = (id) => list.find((n) => n.id === id).at;
+	tap(at("ui_language"));
+	await sleep(700);
+	const english = nodes().filter((n) => n.text === "English").pop().at;
+	back();
+
+	// No nodes() from here on: uiautomator suspends accessibility services.
+	sh(`settings put secure enabled_accessibility_services ${APP}/${APP}.FloatingButton`);
+	sh("settings put secure accessibility_enabled 1");
+	sh(`ime enable ${APP}/.VoiceInput; ime set ${APP}/.VoiceInput`);
+	await sleep(2000);
+	const pid = sh(`pidof ${APP}`);
+	const density = Number(sh("wm density").match(/\d+/g).pop()) / 160;
+	const floating = [1080 - 32 * density, 2400 / 3 + 32 * density].map(Math.round); // its place on first launch
+
+	tap(floating);
+	await sleep(3000); // the first recognition also loads the model
+	screenshot("android-1-floating-ru.png");
+	await sleep(3000); // the message goes away
+	tap(at("text"));
+	await sleep(2500);
+	screenshot("android-2-voice-ru.png");
+	back();
+	await sleep(500);
+	tap(at("ui_language"));
+	await sleep(700);
+	tap(english);
+	await sleep(1200);
+	tap(at("text"));
+	await sleep(1500);
+	screenshot("android-3-voice-en.png");
+	back();
+	await sleep(500);
+	tap(floating);
+	await sleep(2000);
+	screenshot("android-4-floating-en.png");
+	check("the process is the same", pid !== "" && sh(`pidof ${APP}`) === pid, pid);
+	const saved = sh(`run-as ${APP} cat shared_prefs/settings.xml`).match(/name="ui_lang">(\w*)/)?.[1];
+	check("saved", saved === "en", saved);
+}
+
+if (!existsSync(apk)) {
+	console.log("No APK: run npm run build:android first");
+	process.exit(2);
+}
+mkdirSync(out, { recursive: true });
+const emulator = await startEmulator();
+try {
+	console.log(seconds(), "the emulator has started");
+	for (const scale of ["window_animation", "transition_animation", "animator_duration"]) {
+		sh(`settings put global ${scale}_scale 0`); // uiautomator waits until everything stops moving
+	}
+	adb("install", "-r", "-g", apk);
+	console.log(seconds(), "the app is installed");
+	const silence = join(out, "fake_mic.f32"); // one second: 16 kHz, mono, f32
+	writeFileSync(silence, Buffer.alloc(64_000));
+	adb("push", silence, "/data/local/tmp/fake_mic.f32");
+	sh(`run-as ${APP} mkdir -p files; run-as ${APP} cp /data/local/tmp/fake_mic.f32 files/fake_mic.f32`);
+	await checkServices(await checkScreen());
+	const crashes = sh(`logcat -d -b crash | grep -A8 ${APP}`);
+	check("no crashes", crashes === "", crashes);
+} catch (e) {
+	failed++;
+	console.log("FAIL", e.message);
+} finally {
+	const exited = new Promise((r) => emulator.once("exit", r));
+	adb("emu", "kill");
+	await Promise.race([exited, sleep(20_000)]);
+}
+console.log(failed ? `FAILED: ${failed}` : "ALL OK");
+process.exit(failed ? 1 : 0);
