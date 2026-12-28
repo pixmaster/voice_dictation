@@ -7,6 +7,7 @@ use anyhow::{Context, Result, anyhow};
 use flate2::read::GzDecoder;
 use tinyasr::{Files, Models, Transcription, Word, lid};
 
+use crate::embedded;
 use crate::text::text;
 
 /// Loaded models. Expensive to create, cheap to use: keep one for the whole run.
@@ -16,6 +17,11 @@ pub struct Engine {
 }
 
 impl Engine {
+    /// The model built into the program.
+    pub fn embedded(threads: usize) -> Result<Engine> {
+        Engine::load_with(embedded::file, embedded::MODEL, threads)
+    }
+
     /// `dir`: folder with tinyasr models (`*.gz`), `model`: name without the extension, for example `en-ru-uk`.
     pub fn load(dir: &Path, model: &str, threads: usize) -> Result<Engine> {
         let open = |name: &str| {
@@ -25,8 +31,8 @@ impl Engine {
         Engine::load_with(open, model, threads)
     }
 
-    /// The same, but `open` provides the model files (`*.gz`) by name, for example from the program itself.
-    pub fn load_with<R: Read>(open: impl Fn(&str) -> Result<R> + Sync, model: &str, threads: usize) -> Result<Engine> {
+    /// `open` provides the model files (`*.gz`) by name.
+    fn load_with<R: Read>(open: impl Fn(&str) -> Result<R> + Sync, model: &str, threads: usize) -> Result<Engine> {
         let read = |name: &str| -> Result<Vec<u8>> {
             let mut out = Vec::new();
             GzDecoder::new(BufReader::new(open(name)?))
@@ -97,6 +103,14 @@ pub fn join_words(words: &[Word]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn embedded_model_loads() {
+        let engine = Engine::embedded(4).unwrap();
+        for lang in ["en", "ru", "uk"] {
+            assert!(engine.langs().contains(&lang), "{lang}");
+        }
+    }
 
     #[test]
     fn words_are_joined_with_spaces_and_breaks() {

@@ -16,7 +16,6 @@ pub struct Text {
     pub system_language: &'static str,
     // recognition
     pub no_speech: &'static str,
-    pub no_models: &'static str,
     // microphone
     pub mic_lost: fn(error: &str) -> String,
     pub mic_format: fn(format: &str) -> String,

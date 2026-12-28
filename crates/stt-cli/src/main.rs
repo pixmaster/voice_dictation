@@ -6,7 +6,7 @@ use std::time::Instant;
 use anyhow::{Context, Result};
 use clap::Parser;
 use stt_core::i18n::{self, Lang};
-use stt_core::{DEFAULT_BEAM, Engine, SAMPLE_RATE, audio, join_words};
+use stt_core::{DEFAULT_BEAM, EMBEDDED_MODEL, Engine, SAMPLE_RATE, audio, join_words};
 use text::{Timing, text};
 
 #[derive(Parser)]
@@ -16,10 +16,10 @@ struct Args {
     files: Vec<PathBuf>,
     #[arg(short, long, default_value = "auto", help = text().lang)]
     lang: String,
-    #[arg(short, long, default_value = "en-ru-uk", help = text().model)]
+    #[arg(short, long, default_value = EMBEDDED_MODEL, help = text().model)]
     model: String,
-    #[arg(long, default_value = "tinyasr/models", help = text().models_dir)]
-    models_dir: PathBuf,
+    #[arg(long, help = text().models_dir)]
+    models_dir: Option<PathBuf>,
     #[arg(short, long, default_value_t = 4, help = text().threads)]
     threads: usize,
     #[arg(long, default_value_t = DEFAULT_BEAM, help = text().beam)]
@@ -32,7 +32,10 @@ fn main() -> Result<()> {
     i18n::set(Lang::system()); // before parsing: --help is translated too
     let args = Args::parse();
     let t = Instant::now();
-    let engine = Engine::load(&args.models_dir, &args.model, args.threads)?;
+    let engine = match &args.models_dir {
+        None if args.model == EMBEDDED_MODEL => Engine::embedded(args.threads)?,
+        dir => Engine::load(dir.as_deref().unwrap_or(Path::new("tinyasr/models")), &args.model, args.threads)?,
+    };
     eprintln!("{}", (text().loaded)(&args.model, ms(t)));
 
     let (mut failed, many) = (0, args.files.len() > 1);

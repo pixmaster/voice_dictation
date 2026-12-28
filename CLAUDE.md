@@ -16,9 +16,10 @@ Write documentation and comments in English. Everything the user sees is transla
 
 ```bash
 npm start                # the widget: cargo run --release -p stt-app
-npm run build            # Windows: target/release/voice-dictation.exe and stt.exe
-npm run build:linux      # through WSL, archive in dist/; on Linux itself: bash scripts/build-linux.sh
+npm run build            # Windows: voice-dictation.exe and stt.exe
+npm run build:linux      # through WSL, an archive; on Linux itself: bash scripts/build-linux.sh
 npm run build:android    # APK; needs ANDROID_HOME or android/local.properties
+npm run release          # all three in turn, from Windows; stops at the first failure
 npm test
 npm run lint             # clippy with -D warnings and cargo fmt --check
 cargo test --release -p stt-app hotkey::tests::accepts_only_safe_combinations   # a single test
@@ -26,6 +27,8 @@ cargo test --release -p stt-app -- --ignored                                    
 cargo run --release -p stt-cli -- -l ru recording.wav                           # check recognition without the UI
 ```
 
+- The three builds put their results in `release/`, with the version in the file name. `target/release/` is cargo's own folder: `npm start` and the test build use it.
+- The version is in `package.json`. `.githooks/pre-commit` runs `scripts/bump-version.mjs`, which raises the patch number on every commit and copies the version to `Cargo.toml` and `Cargo.lock`; Gradle reads `package.json` itself. Do not raise it by hand, except for minor and major.
 - A running `voice-dictation.exe` blocks its own rebuild: close the program first.
 - The `ui/` folder is embedded into the exe, so changes to HTML, CSS or JS need a rebuild.
 - Code under `cfg(target_os = "linux")` and `cfg(target_os = "android")` is not compiled on Windows, so `npm run lint` does not see it. After changing it, run clippy in WSL (with its own `CARGO_TARGET_DIR`, as in `scripts/build-linux.sh`) or `npm run build:android`.
@@ -36,10 +39,10 @@ cargo run --release -p stt-cli -- -l ru recording.wav                           
 
 Crates in `crates/`:
 
-- `stt-core`: shared by all platforms. `audio` decodes sound and converts it to 16 kHz mono; `Engine` holds the model, detects the language and recognizes speech.
+- `stt-core`: shared by all platforms. `audio` decodes sound and converts it to 16 kHz mono; `Engine` holds the model, detects the language and recognizes speech; `embedded` holds the model files, built into every program through `include_bytes!`.
 - `stt-cli`: the `stt` program for files.
 - `stt-app`: the Tauri 2 widget for Windows and Linux; the program it builds is called `voice-dictation`.
-- `stt-android`: a JNI wrapper around `stt-core` with the models embedded through `include_bytes!`. The Kotlin app itself is in `android/`; Gradle calls cargo through the `CargoBuild` task.
+- `stt-android`: a JNI wrapper around `stt-core`. The Kotlin app itself is in `android/`; Gradle calls cargo through the `CargoBuild` task.
 
 tinyasr recognizes exactly one language at a time. Auto-detection confuses Russian and Ukrainian, so the default is the system language (English if the model does not know it), not `auto`. Only the `stt` program defaults to `auto`.
 
@@ -93,4 +96,4 @@ The separate `identifier` gives the copy its own settings and lets it run next t
 
 On Windows, drive the interface through CDP: `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333`. The button listens for `pointerdown`, so click it with `Input.dispatchMouseEvent`: it ignores a scripted `click()`. On Linux, real key presses and pasting can be tested in full under Xvfb with openbox and xdotool.
 
-Afterwards rebuild the normal version with `npm run build`, because the test build replaces it. On Android, the debug build takes its sound from `files/fake_mic.f32` (16 kHz, mono, f32) if that file exists.
+The test build replaces only the program in `target/release/`; `release/` keeps the normal version, and `npm start` rebuilds it by itself. On Android, the debug build takes its sound from `files/fake_mic.f32` (16 kHz, mono, f32) if that file exists.

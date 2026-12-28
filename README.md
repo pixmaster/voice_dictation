@@ -41,15 +41,26 @@ The interface language is chosen on the same screen. The names of both modes in 
 
 ## Building
 
-Run the commands from the repository root. Build outputs:
+Run the commands from the repository root. All builds end up in the `release` folder, with the version in the file name:
 
 | Platform | Command | Output |
 | --- | --- | --- |
-| Windows | `npm run build` | `target/release/voice-dictation.exe` and the command-line `stt.exe` |
-| Linux | `npm run build:linux` | `dist/voice-dictation-linux-x86_64.tar.gz` |
-| Android | `npm run build:android` | `android/app/build/outputs/apk/debug/app-debug.apk` |
+| Windows | `npm run build` | `voice-dictation_v0.1.0.exe` and the command-line `stt_v0.1.0.exe` |
+| Linux | `npm run build:linux` | `voice-dictation-linux-x86_64_v0.1.0.tar.gz` |
+| Android | `npm run build:android` | `voice-dictation-android-debug_v0.1.0.apk` |
+| All of them, from Windows | `npm run release` | everything above |
 
 npm is only used to store the commands, so `npm install` is not needed. The commands themselves are in [package.json](package.json).
+
+### Version
+
+All platforms share the version from `package.json`. A git hook raises its last number on every commit; turn the hook on once after cloning (it needs Node.js):
+
+```bash
+git config core.hooksPath .githooks
+```
+
+To raise another number, run `npm version minor --no-git-tag-version` (or `major`) and add `package.json` to the commit: the hook keeps a version that is already higher. Builds of earlier versions stay in `release` until you delete them.
 
 ### First step: tinyasr and the models
 
@@ -72,7 +83,7 @@ npm start        # build and run
 npm run build    # build only
 ```
 
-To move the program to another computer, copy `voice-dictation.exe` and put a `models` folder next to it with four files from `tinyasr/models`: `en-ru-uk.tzf.gz`, `silero_vad.onnx.gz`, `tinylid.bin.gz`, `tinypar.tpar.gz`.
+The models are inside the program, so to move it to another computer, copy the `voice-dictation` file alone. `stt` can be copied the same way, but it also needs the Microsoft Visual C++ runtime (`VCRUNTIME140.dll`), which many computers already have.
 
 ### Linux
 
@@ -82,7 +93,7 @@ You need Rust and these packages (Ubuntu and Debian names):
 sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev build-essential pkg-config
 ```
 
-On Linux itself run `bash scripts/build-linux.sh`; from Windows, `npm run build:linux` does the same through WSL. The archive contains both programs and the models: unpack it and run `voice-dictation`.
+On Linux itself run `bash scripts/build-linux.sh`; from Windows, `npm run build:linux` does the same through WSL. The archive contains both programs with the models inside them: unpack it and run `voice-dictation`.
 
 The archive works on systems whose glibc is at least as new as the one it was built with. A build made on Ubuntu 26.04 needs glibc 2.43 or newer.
 
@@ -102,7 +113,7 @@ sdk.dir=C\:\\Users\\<name>\\AppData\\Local\\Android\\Sdk
 
 `npm run build:android` works on Windows. On Linux, use `cd android && sh gradlew assembleDebug`.
 
-To install on a connected phone: `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`. The models are already inside the APK. It is about 80 MB because it also includes the emulator version. `gradlew assembleRelease` builds only the phone version, about 40 MB, but you have to sign that APK with your own key before installing it.
+To install on a connected phone: `adb install -r release/voice-dictation-android-debug_v0.1.0.apk`. The models are already inside the APK. It is about 80 MB because it also includes the emulator version. `gradlew assembleRelease` builds only the phone version, about 40 MB (`voice-dictation-android-release-unsigned_v0.1.0.apk`), but you have to sign that APK with your own key before installing it.
 
 ### Checks
 
@@ -117,10 +128,10 @@ npm run format    # fix formatting
 The command-line program `stt` transcribes existing recordings: wav, mp3, m4a, mp4, flac, ogg, mkv.
 
 ```powershell
-target\release\stt.exe -l ru recording.mp3
+release\stt_v0.1.0.exe -l ru recording.mp3
 ```
 
-`-l auto` detects the language from the recording, `--words` prints words with timestamps, and `--help` shows the rest. The program looks for models in `tinyasr/models` relative to the current folder; use `--models-dir` for another location.
+`-l auto` detects the language from the recording, `--words` prints words with timestamps, and `--help` shows the rest. The `en-ru-uk` model is built in. To use another tinyasr model, name it with `--model`: the program looks for it in `tinyasr/models` relative to the current folder, or in the folder given with `--models-dir`.
 
 ## Quality and speed
 

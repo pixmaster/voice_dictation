@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Linux build: on Linux itself or from Windows through WSL (npm run build:linux).
-# Output: dist/voice-dictation-linux-x86_64.tar.gz
+# Output: release/voice-dictation-linux-x86_64_v<version>.tar.gz
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$PATH"
@@ -16,10 +16,11 @@ fi
 cargo build --release -p stt-app -p stt-cli
 
 name="voice-dictation-linux-$(uname -m)"
+version="$("$CARGO_TARGET_DIR/release/stt" --version | cut -d" " -f2)"
+archive="release/${name}_v$version.tar.gz"
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
-mkdir -p "$stage/$name/models" dist
+mkdir -p "$stage/$name" release
 cp "$CARGO_TARGET_DIR"/release/{voice-dictation,stt} LICENSE "$stage/$name/"
-cp tinyasr/models/{en-ru-uk.tzf,silero_vad.onnx,tinylid.bin,tinypar.tpar}.gz "$stage/$name/models/"
-tar -C "$stage" -czf "dist/$name.tar.gz" "$name"
-ls -lh "dist/$name.tar.gz"
+tar -C "$stage" -czf "$archive" "$name"
+ls -lh "$archive"

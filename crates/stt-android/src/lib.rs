@@ -5,34 +5,16 @@
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Mutex, OnceLock};
 
-use anyhow::{Context, Result, anyhow, bail};
+use anyhow::{Context, Result, anyhow};
 use jni::JNIEnv;
 use jni::objects::{JClass, JFloatArray, JString};
 use jni::sys::jstring;
 use stt_core::i18n::{self, Lang};
 use stt_core::{DEFAULT_BEAM, Engine, join_words};
 
-const MODEL: &str = "en-ru-uk";
 /// More threads are not faster on a phone: each step waits for the slowest one, and there are usually two fast cores.
 const THREADS: usize = 2;
 const AUTO: &str = "auto";
-
-macro_rules! model {
-    ($name:literal) => {
-        include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tinyasr/models/", $name)).as_slice()
-    };
-}
-
-/// The models are inside the library: they cannot be opened from the APK as regular files.
-fn model_file(name: &str) -> Result<&'static [u8]> {
-    Ok(match name {
-        "en-ru-uk.tzf.gz" => model!("en-ru-uk.tzf.gz"),
-        "silero_vad.onnx.gz" => model!("silero_vad.onnx.gz"),
-        "tinylid.bin.gz" => model!("tinylid.bin.gz"),
-        "tinypar.tpar.gz" => model!("tinypar.tpar.gz"),
-        _ => bail!("no model {name}"),
-    })
-}
 
 /// One model per process, shared by voice input and the floating button.
 fn engine() -> Result<&'static Engine> {
@@ -40,7 +22,7 @@ fn engine() -> Result<&'static Engine> {
     static LOADING: Mutex<()> = Mutex::new(());
     let _one_at_a_time = LOADING.lock().unwrap_or_else(|e| e.into_inner());
     if ENGINE.get().is_none() {
-        let _ = ENGINE.set(Engine::load_with(model_file, MODEL, THREADS)?);
+        let _ = ENGINE.set(Engine::embedded(THREADS)?);
     }
     ENGINE.get().context("the model is not loaded")
 }

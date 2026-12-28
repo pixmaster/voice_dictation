@@ -8,7 +8,6 @@ cd "$(dirname "$0")/../.."
 export PATH="$HOME/.cargo/bin:$PATH"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$HOME/.cache/voice-dictation/target}" # as in scripts/build-linux.sh
 out="$PWD/target/check"
-models="$PWD/tinyasr/models"
 mkdir -p "$out"
 failed=0
 check() { # name, got, wanted
@@ -31,7 +30,6 @@ trap 'kill $(jobs -p) 2>/dev/null; wait 2>/dev/null; rm -rf "$stage"' EXIT
 export XDG_CONFIG_HOME="$stage/config" DISPLAY=:97
 unset WAYLAND_DISPLAY
 cp "$CARGO_TARGET_DIR/release/voice-dictation" "$stage/"
-ln -s "$models" "$stage/models"
 # one second of silence: 16 kHz, mono, 16 bit
 { printf 'RIFF\x24\x7d\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x80\x3e\0\0\0\x7d\0\0\x02\0\x10\0data\0\x7d\0\0'; head -c 32000 /dev/zero; } >"$stage/silence.wav"
 

@@ -5,7 +5,7 @@ pub const TEXT: Text = Text {
     files: "Audio files: wav, mp3, m4a, mp4, flac, ogg, mkv",
     lang: "Language (ru, en, uk ...); auto: detect from the recording",
     model: "Model: file name from the models folder without .tzf.gz",
-    models_dir: "Models folder",
+    models_dir: "Models folder; by default en-ru-uk is built in, and other models are taken from tinyasr/models",
     threads: "Recognition threads",
     beam: "Beam width: 1 is faster, 4 is more accurate",
     words: "Print one word per line with timestamps",

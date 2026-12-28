@@ -2,7 +2,6 @@
 // saving the settings, error messages, a recording of silence. Takes about 5 seconds. Needs a test build:
 //   TAURI_CONFIG='{"identifier":"local.voice-dictation.test"}' cargo build --release -p stt-app --features fake-mic
 //   node thinking_data/scripts/check-widget.mjs
-//   npm run build        # the test build has replaced the normal one
 // Screenshots: target/check/widget-*.png
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";

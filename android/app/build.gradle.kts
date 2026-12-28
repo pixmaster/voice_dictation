@@ -1,9 +1,15 @@
+import com.android.build.api.artifact.SingleArtifact
+import groovy.json.JsonSlurper
 import javax.inject.Inject
 import org.gradle.process.ExecOperations
 
 plugins { id("com.android.application") version "9.2.0" }
 
 val minApi = 31
+
+/** One version for all platforms, in package.json. scripts/bump-version.mjs raises it on every commit. */
+val appVersion = providers.fileContents(rootProject.layout.projectDirectory.file("../package.json")).asText
+    .map { (JsonSlurper().parseText(it) as Map<*, *>)["version"] as String }.get()
 
 android {
     namespace = "local.voicedictation"
@@ -13,8 +19,9 @@ android {
         applicationId = "local.voicedictation"
         minSdk = minApi
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        // Android refuses to install a lower code over a higher one.
+        versionCode = appVersion.split(".").map(String::toInt).let { (major, minor, patch) -> major * 1_000_000 + minor * 1_000 + patch }
+        versionName = appVersion
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -57,7 +64,8 @@ abstract class CargoBuild @Inject constructor(private val exec: ExecOperations) 
 
 androidComponents {
     onVariants { variant ->
-        val task = tasks.register<CargoBuild>("cargo${variant.name.replaceFirstChar(Char::uppercase)}") {
+        val name = variant.name.replaceFirstChar(Char::uppercase)
+        val task = tasks.register<CargoBuild>("cargo$name") {
             // Only the emulator needs x86_64; each architecture adds about 40 MB of models to the APK.
             targets.put("arm64-v8a", "aarch64-linux-android")
             if (variant.debuggable) targets.put("x86_64", "x86_64-linux-android")
@@ -66,5 +74,13 @@ androidComponents {
             workspace = rootProject.layout.projectDirectory.dir("..")
         }
         variant.sources.jniLibs?.addGeneratedSourceDirectory(task, CargoBuild::out)
+
+        // The builds for all platforms are collected in release/ at the root of the repository.
+        val copyApk = tasks.register<Copy>("copy${name}Apk") {
+            from(variant.artifacts.get(SingleArtifact.APK)) { include("*.apk") }
+            into(rootProject.layout.projectDirectory.dir("../release"))
+            rename("app-(.*)\\.apk", "voice-dictation-android-$1_v$appVersion.apk")
+        }
+        tasks.matching { it.name == "assemble$name" }.configureEach { dependsOn(copyApk) }
     }
 }

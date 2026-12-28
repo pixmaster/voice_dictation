@@ -10,6 +10,8 @@ This file describes the present: when a decision changes, correct it here instea
 - **Windows, Linux and Android are equally important.** Android has two modes, voice input (IME) and the floating button, in native code in `android/`.
 - **Android 12 is the oldest supported version** (`minSdk` 31). The floating button uses functions that appeared only in Android 11, without a replacement for older versions.
 - **The hotkey has two modes:** press to start and press again to stop, or hold while speaking.
+- **The models are built into the programs** on all platforms, so a single file works from any folder. The cost is about 40 MB in each program, including `stt`.
+- **Every commit raises the patch version**, the same for all platforms, as in the author's project `lang-cards`. No husky: the project has no npm dependencies, so the hook is turned on with `core.hooksPath`.
 - **License:** GPL-3.0-or-later, required by tinyasr.
 - **Name:** Voice Dictation, identifier `local.voice-dictation`, program `voice-dictation`. The crate is still called `stt-app`, and the project was once called `transcript_audio`.
 

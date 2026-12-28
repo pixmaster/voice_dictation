@@ -1,6 +1,5 @@
 //! Worker thread: records on request, recognizes speech, delivers the text.
 
-use std::path::PathBuf;
 use std::sync::Mutex;
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::{Duration, Instant};
@@ -15,7 +14,6 @@ use crate::settings::AUTO;
 use crate::text::text;
 use crate::{paste, prefs};
 
-const MODEL: &str = "en-ru-uk";
 const THREADS: usize = 4;
 /// A forgotten recording ends by itself and is recognized.
 const MAX_RECORDING: Duration = Duration::from_secs(10 * 60);
@@ -40,7 +38,7 @@ impl State {
 }
 
 pub fn run(app: AppHandle, commands: Receiver<Command>) {
-    let engine = match models_dir().and_then(|dir| Engine::load(&dir, MODEL, THREADS)) {
+    let engine = match Engine::embedded(THREADS) {
         Ok(engine) => engine,
         Err(e) => return set_state(&app, "error", format!("{e:#}")),
     };
@@ -110,14 +108,6 @@ fn set_state(app: &AppHandle, kind: &'static str, message: impl Into<String>) {
     let state = State { kind, message: message.into() };
     *app.state::<Mutex<State>>().lock().unwrap() = state.clone();
     let _ = app.emit("state", state);
-}
-
-/// Models folder: `models` next to the program, or `tinyasr/models` when running from the repository.
-fn models_dir() -> Result<PathBuf> {
-    let exe = std::env::current_exe()?;
-    let beside = exe.parent().map(|d| d.join("models"));
-    let repo = exe.ancestors().map(|d| d.join("tinyasr/models"));
-    beside.into_iter().chain(repo).find(|d| d.is_dir()).context(text().no_models)
 }
 
 #[cfg(test)]

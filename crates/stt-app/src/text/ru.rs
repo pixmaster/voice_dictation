@@ -9,7 +9,6 @@ pub const TEXT: Text = Text {
     system_language: "Как в системе",
 
     no_speech: "речь не распознана",
-    no_models: "не найдена папка с моделями",
 
     mic_lost: |error| format!("микрофон отключился: {error}"),
     mic_format: |format| format!("формат микрофона не поддерживается: {format}"),
