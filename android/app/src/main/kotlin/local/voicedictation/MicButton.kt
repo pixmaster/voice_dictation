@@ -15,7 +15,7 @@ class MicButton @JvmOverloads constructor(context: Context, attrs: AttributeSet?
     var state: Dictation.State = Dictation.State.Idle
         set(value) {
             field = value
-            contentDescription = context.getString(
+            contentDescription = context.text(
                 when (value) {
                     is Dictation.State.Recording -> R.string.listening
                     Dictation.State.Processing -> R.string.processing

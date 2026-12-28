@@ -4,6 +4,8 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
     VIRTUAL_KEY, VK_CONTROL, VK_LWIN, VK_MENU, VK_RWIN, VK_SHIFT, VK_V,
 };
 
+use crate::text::text;
+
 pub fn modifiers_held() -> Result<bool> {
     let held = |vk: VIRTUAL_KEY| unsafe { GetAsyncKeyState(vk.0 as i32) } < 0;
     Ok([VK_CONTROL, VK_MENU, VK_SHIFT, VK_LWIN, VK_RWIN].into_iter().any(held))
@@ -15,7 +17,7 @@ pub fn press_ctrl_v() -> Result<()> {
     if let Ok(only) = std::env::var("STT_PASTE_HWND") {
         let front = unsafe { windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow() }.0 as usize;
         if only != front.to_string() {
-            bail!("тест: в фокусе окно {front}, а не {only}");
+            bail!("test: window {front} has focus, not {only}");
         }
     }
     let up = KEYEVENTF_KEYUP;
@@ -23,7 +25,7 @@ pub fn press_ctrl_v() -> Result<()> {
     let keys = [key(VK_CONTROL, none), key(VK_V, none), key(VK_V, up), key(VK_CONTROL, up)];
     let sent = unsafe { SendInput(&keys, size_of::<INPUT>() as i32) };
     if sent as usize != keys.len() {
-        bail!("Windows не пропустила вставку, текст в буфере обмена");
+        bail!(text().paste_blocked);
     }
     Ok(())
 }

@@ -29,9 +29,6 @@ class FloatingButton : AccessibilityService() {
 
     override fun onServiceConnected() {
         dictation = Dictation(this, ::show)
-        getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, getString(R.string.notification), NotificationManager.IMPORTANCE_LOW),
-        )
         addButton()
     }
 
@@ -109,9 +106,13 @@ class FloatingButton : AccessibilityService() {
         if (foreground == on) return
         foreground = on
         if (on) {
+            // For an existing channel this only updates the name: the language may have changed.
+            getSystemService(NotificationManager::class.java).createNotificationChannel(
+                NotificationChannel(CHANNEL, text(R.string.notification), NotificationManager.IMPORTANCE_LOW),
+            )
             val notification = Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.mic)
-                .setContentTitle(getString(R.string.notification))
+                .setContentTitle(text(R.string.notification))
                 .build()
             startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
         } else {
@@ -122,7 +123,7 @@ class FloatingButton : AccessibilityService() {
     private fun insert(text: String) {
         getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
         val field = findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.isEditable }
-        if (field?.performAction(AccessibilityNodeInfo.ACTION_PASTE) != true) toast(getString(R.string.copied))
+        if (field?.performAction(AccessibilityNodeInfo.ACTION_PASTE) != true) toast(text(R.string.copied))
     }
 
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()

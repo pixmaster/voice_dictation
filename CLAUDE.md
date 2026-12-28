@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Dictation into any program: record, recognize on the device, insert the text into the active field. Setup, build requirements and limitations are in [README.md](README.md).
 
-Write documentation and comments in English. The interface and error messages are in Russian, including the `///` comments on `Args` in `stt-cli`: clap prints them as `--help`.
+Write documentation and comments in English. Everything the user sees is translated, see "Interface language"; what only a developer sees (panics, `eprintln!` about internal failures, tests) is in English.
 
 ## Commands
 
@@ -37,6 +37,15 @@ Crates in `crates/`:
 
 tinyasr recognizes exactly one language at a time. Auto-detection confuses Russian and Ukrainian, so the default is `ru`, not `auto`.
 
+### Interface language
+
+`stt_core::i18n` holds the current language, one per process: `Lang::system()` finds the system one and falls back to English. Do not confuse it with the language of speech (`Settings::lang`).
+
+- The texts are in `src/text/en.rs` and `src/text/ru.rs` of `stt-core`, `stt-cli` and `stt-app`. They fill the same struct `Text`, so a missing translation does not compile. Messages with values are functions: `(text().hotkey_busy)(keys)`.
+- The pages in `ui/` get their texts from `Text::ui` through the command `ui_text`: `i18n.js` puts them into `t` and into elements with `data-i18n`.
+- On Android the texts are in `res/values` (English, the default) and `res/values-ru`. In code use `text(R.string.x)`, not `getString`: services outlive a change of the language.
+- To add a language: a variant in `Lang`, a file in each `text/` folder (the compiler lists the places), `res/values-<code>` and an entry in `UiLang.LANGS`.
+
 ### Widget (`stt-app`)
 
 The button (`toggle`) and the hotkey send a `dictation::Command` into a channel. A single worker thread owns the `Engine` and the microphone and takes the command through recording, recognition, clipboard and pasting. Windows receive the events `state`, `level` and `settings`.
@@ -66,7 +75,7 @@ TAURI_CONFIG='{"identifier":"local.voice-dictation.test"}' cargo build --release
 
 The separate `identifier` gives the copy its own settings and lets it run next to the main program. With `fake-mic`, these variables apply:
 
-- `STT_FAKE_MIC=file.wav`: use this sound instead of the microphone. With silence, the cycle ends with «речь не распознана» and never reaches the clipboard.
+- `STT_FAKE_MIC=file.wav`: use this sound instead of the microphone. With silence, the cycle ends with "no speech recognized" and never reaches the clipboard.
 - `STT_PASTE_HWND=0`: do not paste into any window (Windows).
 - `STT_OPEN_SETTINGS=1`: open the settings window at startup.
 

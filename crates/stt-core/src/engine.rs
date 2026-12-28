@@ -7,6 +7,8 @@ use anyhow::{Context, Result, anyhow};
 use flate2::read::GzDecoder;
 use tinyasr::{Files, Models, Transcription, Word, lid};
 
+use crate::text::text;
+
 /// Loaded models. Expensive to create, cheap to use: keep one for the whole run.
 pub struct Engine {
     models: Models,
@@ -18,7 +20,7 @@ impl Engine {
     pub fn load(dir: &Path, model: &str, threads: usize) -> Result<Engine> {
         let open = |name: &str| {
             let path = dir.join(name);
-            File::open(&path).with_context(|| format!("не удалось открыть {}", path.display()))
+            File::open(&path).with_context(|| (text().cannot_open)(&path))
         };
         Engine::load_with(open, model, threads)
     }
@@ -29,7 +31,7 @@ impl Engine {
             let mut out = Vec::new();
             GzDecoder::new(BufReader::new(open(name)?))
                 .read_to_end(&mut out)
-                .with_context(|| format!("файл модели повреждён: {name}"))?;
+                .with_context(|| (text().model_damaged)(name))?;
             Ok(out)
         };
         let (asr, vad, lid, para) = thread::scope(|s| {
@@ -41,7 +43,7 @@ impl Engine {
         });
         let vad = vad?;
         let files = Files { asr: &asr?, vad: &vad };
-        let mut models = Models::load(files).map_err(|e| anyhow!("модель {model}: {e}"))?;
+        let mut models = Models::load(files).map_err(|e| anyhow!((text().model_failed)(model, e)))?;
         models.set_para(Some(&para?)).map_err(|e| anyhow!("tinypar: {e}"))?;
         models.set_threads(threads);
         let mut lid = lid::Model::from_bytes(&lid?).map_err(|e| anyhow!("tinylid: {e}"))?;

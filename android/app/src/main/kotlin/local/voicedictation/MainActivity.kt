@@ -3,6 +3,7 @@ package local.voicedictation
 import android.Manifest.permission.RECORD_AUDIO
 import android.app.Activity
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.net.Uri
@@ -17,9 +18,11 @@ import android.widget.EditText
 import android.widget.Spinner
 import android.widget.Toast
 
-/** Setup: permissions, both modes and the language. Recognition can be tried out here as well. */
+/** Setup: permissions, both modes and the languages. Recognition can be tried out here as well. */
 class MainActivity : Activity() {
     private lateinit var dictation: Dictation
+
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(UiLang.wrap(base))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,7 +34,12 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.enable_floating).setOnClickListener {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
-        setUpLanguage()
+        val prefs = Prefs(this)
+        choose(R.id.language, Prefs.LANGS + (Prefs.AUTO to getString(R.string.auto)), prefs.lang) { prefs.lang = it }
+        choose(R.id.ui_language, listOf("" to getString(R.string.system_language)) + UiLang.LANGS, prefs.uiLang) {
+            prefs.uiLang = it
+            recreate()
+        }
 
         val button = findViewById<MicButton>(R.id.mic)
         val text = findViewById<EditText>(R.id.text)
@@ -78,14 +86,17 @@ class MainActivity : Activity() {
         button.isEnabled = !on || id != R.id.allow_mic
     }
 
-    private fun setUpLanguage() {
-        val prefs = Prefs(this)
-        val spinner = findViewById<Spinner>(R.id.language)
-        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, Prefs.LANGS.map { it.second })
-        spinner.setSelection(Prefs.LANGS.indexOfFirst { it.first == prefs.lang }.coerceAtLeast(0))
+    /** Fills a list with [items], code to name. [onChange] receives the code of a newly chosen one. */
+    private fun choose(id: Int, items: List<Pair<String, String>>, selected: String, onChange: (String) -> Unit) {
+        val spinner = findViewById<Spinner>(id)
+        var current = items.indexOfFirst { it.first == selected }.coerceAtLeast(0)
+        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, items.map { it.second })
+        spinner.setSelection(current)
         spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
-                prefs.lang = Prefs.LANGS[position].first
+                if (position == current) return // Android also reports the initial selection
+                current = position
+                onChange(items[position].first)
             }
 
             override fun onNothingSelected(parent: AdapterView<*>) = Unit

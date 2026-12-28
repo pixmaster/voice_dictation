@@ -3,12 +3,7 @@ const { listen } = window.__TAURI__.event;
 const { getCurrentWindow } = window.__TAURI__.window;
 
 const DRAG_PX = 6;
-const hints = {
-	loading: "Загрузка модели…",
-	idle: "Нажмите и говорите. Правая кнопка: настройки",
-	recording: "Идёт запись. Нажмите, чтобы получить текст",
-	processing: "Распознаю…",
-};
+let hints = {};
 const button = document.getElementById("b");
 let down = null;
 let reset = 0;
@@ -43,16 +38,21 @@ window.addEventListener("contextmenu", (e) => {
 });
 
 listen("state", (e) => show(e.payload));
-async function refreshHotkey() {
+/** Updates the hints after a change of the hotkey or the interface language. */
+async function refresh() {
+	await translate();
 	const { keys, active, hold } = await invoke("hotkey_status");
-	const shown = keys.replace("Super", "Win");
-	hints.idle = "Нажмите и говорите. Правая кнопка: настройки";
-	const how = hold ? `Нажмите или держите ${shown} и говорите` : `Нажмите и говорите (${shown})`;
-	if (active) hints.idle = `${how}. Правая кнопка: настройки`;
-	else if (keys) hints.idle = `Сочетание ${shown} занято другой программой, выберите другое в настройках`;
-	if (button.dataset.state === "idle") button.title = hints.idle;
+	const idle = active ? (hold ? t.idle_hold : t.idle_press) : keys ? t.idle_busy : t.idle;
+	hints = {
+		loading: t.loading,
+		idle: idle.replace("{keys}", keys.replace("Super", "Win")),
+		recording: t.recording,
+		processing: t.processing,
+	};
+	const hint = hints[button.dataset.state];
+	if (hint) button.title = hint;
 }
 
-listen("settings", refreshHotkey);
+listen("settings", refresh);
 listen("level", (e) => button.style.setProperty("--level", e.payload));
-refreshHotkey().then(() => invoke("current_state")).then(show);
+refresh().then(() => invoke("current_state")).then(show);

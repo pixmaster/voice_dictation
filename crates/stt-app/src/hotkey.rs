@@ -8,6 +8,7 @@ use tauri_plugin_global_shortcut::{Builder, Code, GlobalShortcutExt, Modifiers, 
 
 use crate::dictation::Command;
 use crate::prefs;
+use crate::text::text;
 
 #[cfg(windows)]
 mod repeats;
@@ -39,7 +40,7 @@ pub fn set(app: &AppHandle, keys: &str) -> Result<(), String> {
     repeats::unblock(); // the release of a removed combination will never be reported
     manager.unregister_all().map_err(|e| e.to_string())?;
     match shortcut {
-        Some(s) => manager.register(s).map_err(|_| format!("{keys} занято другой программой")),
+        Some(s) => manager.register(s).map_err(|_| (text().hotkey_busy)(keys)),
         None => Ok(()),
     }
 }
@@ -50,13 +51,13 @@ pub fn is_active(app: &AppHandle, keys: &str) -> bool {
 
 /// Parses a combination and rejects those that would break normal typing.
 fn parse(keys: &str) -> Result<Shortcut, String> {
-    let s: Shortcut = keys.parse().map_err(|_| format!("клавиша не поддерживается: {keys}"))?;
+    let s: Shortcut = keys.parse().map_err(|_| (text().hotkey_unknown)(keys))?;
     let function_key = matches!(s.key.to_string().strip_prefix('F').map(str::parse::<u8>), Some(Ok(_)));
     if !function_key && !s.mods.intersects(Modifiers::CONTROL | Modifiers::ALT | Modifiers::SUPER) {
-        return Err("добавьте Ctrl, Alt или Win, иначе клавиша перестанет печатать".into());
+        return Err(text().hotkey_types.into());
     }
     if s.mods == Modifiers::CONTROL && s.key == Code::KeyV {
-        return Err("Ctrl+V нужно самой программе для вставки текста".into());
+        return Err(text().hotkey_reserved.into());
     }
     Ok(s)
 }

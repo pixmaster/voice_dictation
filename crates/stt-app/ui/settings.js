@@ -7,7 +7,7 @@ let settings;
 let mics = [];
 let capturing = false;
 
-const label = (keys) => keys.replace("Super", "Win") || "Не задана";
+const label = (keys) => keys.replace("Super", "Win") || t.hotkey_none;
 
 function options(select, items, selected) {
 	select.replaceChildren(...items.map(([value, text]) => new Option(text, value, false, value === selected)));
@@ -19,23 +19,25 @@ function note(text, bad = false) {
 }
 
 async function load() {
+	await translate();
 	const view = await invoke("settings_view");
 	({ settings, mics } = view);
 	const mic = settings.mic;
-	const list = [["", "Основной в системе"], ...mics.map((m) => [m.id, m.name])];
+	const list = [["", t.mic_default], ...mics.map((m) => [m.id, m.name])];
 	if (mic && !mics.some((m) => m.id === mic.id)) {
-		list.push([mic.id, `${mic.name} (не подключён)`]);
+		list.push([mic.id, `${mic.name} (${t.mic_missing})`]);
 		mics.push(mic);
 	}
 	options($("mic"), list, mic?.id ?? "");
 	options($("lang"), view.langs, settings.lang);
+	options($("ui_lang"), view.ui_langs, settings.ui_lang);
 	$("paste").checked = settings.paste;
 	$("mode").value = settings.hotkey_hold ? "hold" : "";
 	$("mode").disabled = !settings.hotkey;
 	if (capturing) return;
 	$("hotkey").textContent = label(settings.hotkey);
 	$("off").disabled = !settings.hotkey;
-	if (settings.hotkey && !view.hotkey_active) note("Сочетание занято другой программой, выберите другое", true);
+	if (settings.hotkey && !view.hotkey_active) note(t.hotkey_busy, true);
 }
 
 /** Saves a change; if it is rejected, shows the reason and restores the previous values. */
@@ -51,6 +53,7 @@ async function save(patch) {
 
 $("mic").addEventListener("change", (e) => save({ mic: mics.find((m) => m.id === e.target.value) ?? null }));
 $("lang").addEventListener("change", (e) => save({ lang: e.target.value }));
+$("ui_lang").addEventListener("change", (e) => save({ ui_lang: e.target.value }));
 $("paste").addEventListener("change", (e) => save({ paste: e.target.checked }));
 $("mode").addEventListener("change", (e) => save({ hotkey_hold: e.target.value === "hold" }));
 $("off").addEventListener("click", () => save({ hotkey: "" }));
@@ -59,7 +62,7 @@ async function capture(on) {
 	if (capturing === on) return;
 	capturing = on;
 	$("hotkey").classList.toggle("capturing", on);
-	$("hotkey").textContent = on ? "Нажмите сочетание… (Esc: отмена)" : label(settings.hotkey);
+	$("hotkey").textContent = on ? t.hotkey_capture : label(settings.hotkey);
 	if (on) note("");
 	await invoke("pause_hotkey", { paused: on });
 }

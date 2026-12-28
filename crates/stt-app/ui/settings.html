@@ -1,34 +1,38 @@
 <!doctype html>
-<html lang="ru">
+<html>
 <head>
 <meta charset="utf-8">
-<title>Настройки</title>
+<title data-i18n="settings"></title>
 <link rel="stylesheet" href="settings.css">
+<script src="i18n.js" defer></script>
 <script src="settings.js" defer></script>
 </head>
 <body>
-<label for="mic">Микрофон</label>
+<label for="mic" data-i18n="mic"></label>
 <select id="mic"></select>
 
-<label for="hotkey">Горячая клавиша</label>
+<label for="hotkey" data-i18n="hotkey"></label>
 <div>
 	<div class="row">
 		<button id="hotkey" type="button"></button>
-		<button id="off" type="button">Отключить</button>
+		<button id="off" type="button" data-i18n="hotkey_off"></button>
 	</div>
 	<p id="note" role="status"></p>
-	<select id="mode" aria-label="Режим горячей клавиши">
-		<option value="">Нажать, чтобы начать, и ещё раз, чтобы закончить</option>
-		<option value="hold">Держать, пока говорите</option>
+	<select id="mode" data-i18n-label="mode">
+		<option value="" data-i18n="mode_press"></option>
+		<option value="hold" data-i18n="mode_hold"></option>
 	</select>
 </div>
 
-<label for="lang">Язык речи</label>
+<label for="lang" data-i18n="speech_language"></label>
 <select id="lang"></select>
 
 <span></span>
-<label class="check"><input id="paste" type="checkbox"> Сразу вставлять текст в активное поле</label>
+<label class="check"><input id="paste" type="checkbox"> <span data-i18n="paste"></span></label>
 
-<p class="hint">Изменения сохраняются сразу. Текст всегда остаётся в буфере обмена.</p>
+<label for="ui_lang" data-i18n="ui_language"></label>
+<select id="ui_lang"></select>
+
+<p class="hint" data-i18n="saved"></p>
 </body>
 </html>

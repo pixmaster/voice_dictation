@@ -54,18 +54,19 @@ class Dictation(private val context: Context, private val onState: (State) -> Un
     private fun start() {
         main.removeCallbacksAndMessages(null)
         if (context.checkSelfPermission(RECORD_AUDIO) != PERMISSION_GRANTED) {
-            return update(State.Failed(context.getString(R.string.no_mic)))
+            return update(State.Failed(context.text(R.string.no_mic)))
         }
         val job = Job().also { this.job = it }
         val lang = Prefs(context).lang
+        val uiLang = context.text(R.string.lang)
         update(State.Recording(0f))
-        thread { runCatching { Stt.load() } } // the model has time to load while the person is speaking
+        thread { runCatching { Stt.load(uiLang) } } // the model has time to load while the person is speaking
         thread {
             val result = runCatching {
                 val pcm = record(job) { post(job, State.Recording(it)) }
                 post(job, State.Processing)
-                Stt.load()
-                Stt.transcribe(pcm, lang).trim().ifEmpty { error(context.getString(R.string.no_speech)) }
+                Stt.load(uiLang)
+                Stt.transcribe(pcm, lang).trim().ifEmpty { error(context.text(R.string.no_speech)) }
             }
             post(job, result.fold({ State.Done(it) }, { State.Failed(it.message ?: it.toString()) }))
         }
@@ -90,14 +91,14 @@ class Dictation(private val context: Context, private val onState: (State) -> Un
         val buffer = max(AudioRecord.getMinBufferSize(rate, channel, format), rate * Float.SIZE_BYTES)
         val mic = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, channel, format, buffer)
         try {
-            check(mic.state == AudioRecord.STATE_INITIALIZED) { context.getString(R.string.mic_busy) }
+            check(mic.state == AudioRecord.STATE_INITIALIZED) { context.text(R.string.mic_busy) }
             mic.startRecording()
             val chunks = ArrayList<FloatArray>()
             // A forgotten recording ends by itself and is recognized.
             while (!job.stop && chunks.size < MAX_CHUNKS) {
                 val chunk = FloatArray(CHUNK)
                 val n = mic.read(chunk, 0, CHUNK, AudioRecord.READ_BLOCKING)
-                check(n >= 0) { context.getString(R.string.mic_busy) }
+                check(n >= 0) { context.text(R.string.mic_busy) }
                 chunks += if (n == CHUNK) chunk else chunk.copyOf(n)
                 onLevel(level(chunk))
             }

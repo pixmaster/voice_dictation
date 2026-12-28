@@ -9,6 +9,7 @@ use anyhow::{Context, Result, anyhow, bail};
 use jni::JNIEnv;
 use jni::objects::{JClass, JFloatArray, JString};
 use jni::sys::jstring;
+use stt_core::i18n::{self, Lang};
 use stt_core::{DEFAULT_BEAM, Engine, join_words};
 
 const MODEL: &str = "en-ru-uk";
@@ -29,7 +30,7 @@ fn model_file(name: &str) -> Result<&'static [u8]> {
         "silero_vad.onnx.gz" => model!("silero_vad.onnx.gz"),
         "tinylid.bin.gz" => model!("tinylid.bin.gz"),
         "tinypar.tpar.gz" => model!("tinypar.tpar.gz"),
-        _ => bail!("нет модели {name}"),
+        _ => bail!("no model {name}"),
     })
 }
 
@@ -41,22 +42,31 @@ fn engine() -> Result<&'static Engine> {
     if ENGINE.get().is_none() {
         let _ = ENGINE.set(Engine::load_with(model_file, MODEL, THREADS)?);
     }
-    ENGINE.get().context("модель не загружена")
+    ENGINE.get().context("the model is not loaded")
 }
 
 /// An error or a panic becomes a Java exception instead of crashing the app.
 fn guard<T>(env: &mut JNIEnv, fallback: T, body: impl FnOnce(&mut JNIEnv) -> Result<T>) -> T {
-    let result = catch_unwind(AssertUnwindSafe(|| body(env)))
-        .unwrap_or_else(|_| Err(anyhow!("внутренняя ошибка распознавания")));
+    let result = catch_unwind(AssertUnwindSafe(|| body(env))).unwrap_or_else(|_| {
+        Err(anyhow!(match i18n::current() {
+            Lang::En => "internal recognition error",
+            Lang::Ru => "внутренняя ошибка распознавания",
+        }))
+    });
     result.unwrap_or_else(|e| {
         let _ = env.throw_new("java/lang/IllegalStateException", format!("{e:#}"));
         fallback
     })
 }
 
+/// `ui_lang`: the language of error messages, from then on.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_local_voicedictation_Stt_load(mut env: JNIEnv, _: JClass) {
-    guard(&mut env, (), |_| engine().map(|_| ()))
+pub extern "system" fn Java_local_voicedictation_Stt_load(mut env: JNIEnv, _: JClass, ui_lang: JString) {
+    guard(&mut env, (), |env| {
+        let ui_lang: String = env.get_string(&ui_lang)?.into();
+        i18n::set(Lang::from_tag(&ui_lang).unwrap_or(Lang::En));
+        engine().map(|_| ())
+    })
 }
 
 /// `pcm`: mono 16 kHz. An empty string means there is no speech.

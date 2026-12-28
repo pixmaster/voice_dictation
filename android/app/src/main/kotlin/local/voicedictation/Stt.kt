@@ -8,8 +8,8 @@ object Stt {
         System.loadLibrary("stt_android")
     }
 
-    /** Loads the model if it is not loaded yet. */
-    @JvmStatic external fun load()
+    /** Loads the model if it is not loaded yet. [uiLang]: the language of error messages, from then on. */
+    @JvmStatic external fun load(uiLang: String)
 
     /** [pcm]: mono 16 kHz. An empty string means there is no speech. */
     @JvmStatic external fun transcribe(pcm: FloatArray, lang: String): String

@@ -7,6 +7,8 @@ use x11rb::protocol::xproto::{ConnectionExt as _, KEY_PRESS_EVENT, KEY_RELEASE_E
 use x11rb::protocol::xtest::ConnectionExt as _;
 use x11rb::rust_connection::RustConnection;
 
+use crate::text::text;
+
 const CONTROL_L: u32 = 0xffe3;
 const V: u32 = 0x76;
 
@@ -28,7 +30,7 @@ pub fn press_ctrl_v() -> Result<()> {
 }
 
 fn connect() -> Result<(RustConnection, Window)> {
-    let (x, screen) = x11rb::connect(None).context("нет доступа к X11, текст в буфере обмена")?;
+    let (x, screen) = x11rb::connect(None).context(text().no_x11)?;
     let root = x.setup().roots[screen].root;
     Ok((x, root))
 }
@@ -41,5 +43,5 @@ fn keycode(x: &RustConnection, keysym: u32) -> Result<u8> {
         .chunks(map.keysyms_per_keycode as usize)
         .position(|syms| syms.contains(&keysym))
         .map(|i| min + i as u8)
-        .context("в раскладках нет латинской V, текст в буфере обмена")
+        .context(text().no_latin_v)
 }

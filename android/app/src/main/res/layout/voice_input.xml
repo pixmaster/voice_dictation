@@ -13,5 +13,5 @@
 
     <Button android:id="@+id/keyboard" style="?android:attr/borderlessButtonStyle"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp" android:text="@string/keyboard" />
+        android:layout_marginBottom="8dp" />
 </LinearLayout>

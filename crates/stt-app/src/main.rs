@@ -6,60 +6,73 @@ mod mic;
 mod paste;
 mod prefs;
 mod settings;
+mod text;
 
 use std::sync::Mutex;
 use std::sync::mpsc::{Sender, channel};
 
 use dictation::{Command, State};
 use settings::{AUTO, Settings};
+use stt_core::i18n;
 use tauri::menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem};
 use tauri::tray::TrayIconBuilder;
 use tauri::{
     App, AppHandle, LogicalSize, Manager, PhysicalPosition, RunEvent, WebviewWindow, Window, WindowEvent, Wry,
 };
+use text::text;
 
-const LANGS: [(&str, &str); 4] =
-    [("ru", "Русский"), ("en", "English"), ("uk", "Українська"), (AUTO, "Определять язык (может ошибаться)")];
 /// Side of the button window, logical pixels.
 const SIZE: f64 = 72.0;
 /// Distance from the button to the bottom right corner of the work area on first launch, logical pixels.
 const MARGIN: f64 = 24.0;
+
+/// Languages of speech.
+fn langs() -> [(&'static str, &'static str); 4] {
+    [("ru", "Русский"), ("en", "English"), ("uk", "Українська"), (AUTO, text().auto)]
+}
 
 /// Menu of the button and also of the tray icon.
 struct AppMenu {
     menu: Menu<Wry>,
     langs: Vec<CheckMenuItem<Wry>>,
     paste: CheckMenuItem<Wry>,
+    settings: MenuItem<Wry>,
+    quit: MenuItem<Wry>,
 }
 
 impl AppMenu {
     fn new(app: &App, settings: &Settings) -> tauri::Result<AppMenu> {
         let menu = Menu::new(app)?;
-        let mut langs = Vec::new();
-        for (code, name) in LANGS {
+        let mut items = Vec::new();
+        for (code, name) in langs() {
             let on = settings.lang == code;
             let item = CheckMenuItem::with_id(app, code, name, true, on, None::<&str>)?;
             menu.append(&item)?;
-            langs.push(item);
+            items.push(item);
         }
-        let name = "Вставлять в активное поле";
-        let paste = CheckMenuItem::with_id(app, "paste", name, true, settings.paste, None::<&str>)?;
+        let paste = CheckMenuItem::with_id(app, "paste", text().paste, true, settings.paste, None::<&str>)?;
+        let open = MenuItem::with_id(app, "settings", text().settings, true, None::<&str>)?;
+        let quit = MenuItem::with_id(app, "quit", text().quit, true, None::<&str>)?;
         menu.append_items(&[
             &PredefinedMenuItem::separator(app)?,
             &paste,
-            &MenuItem::with_id(app, "settings", "Настройки…", true, None::<&str>)?,
+            &open,
             &PredefinedMenuItem::separator(app)?,
-            &MenuItem::with_id(app, "quit", "Выход", true, None::<&str>)?,
+            &quit,
         ])?;
-        Ok(AppMenu { menu, langs, paste })
+        Ok(AppMenu { menu, langs: items, paste, settings: open, quit })
     }
 
-    /// Sets the check marks according to the settings.
+    /// Sets the check marks according to the settings and the texts according to the interface language.
     fn sync(&self, settings: &Settings) {
-        for item in &self.langs {
-            let _ = item.set_checked(*item.id() == settings.lang.as_str());
+        for (item, (code, name)) in self.langs.iter().zip(langs()) {
+            let _ = item.set_checked(settings.lang == code);
+            let _ = item.set_text(name);
         }
         let _ = self.paste.set_checked(settings.paste);
+        let _ = self.paste.set_text(text().paste);
+        let _ = self.settings.set_text(text().settings);
+        let _ = self.quit.set_text(text().quit);
     }
 }
 
@@ -94,13 +107,14 @@ fn main() {
             prefs::settings_view,
             prefs::save_settings,
             prefs::pause_hotkey,
-            prefs::hotkey_status
+            prefs::hotkey_status,
+            text::ui_text
         ])
         .on_menu_event(on_menu)
         .on_window_event(on_window)
         .setup(setup)
         .build(tauri::generate_context!())
-        .expect("не удалось запустить приложение")
+        .expect("could not start the program")
         .run(|app, event| {
             if let RunEvent::Exit = event {
                 prefs::update(app, |_| {}); // the button may have been moved
@@ -110,14 +124,15 @@ fn main() {
 
 fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     let settings = Settings::load(&prefs::path(app.handle()));
+    i18n::set(settings.ui_lang());
     let app_menu = AppMenu::new(app, &settings)?;
     TrayIconBuilder::new()
-        .icon(app.default_window_icon().ok_or("нет значка")?.clone())
+        .icon(app.default_window_icon().ok_or("no icon")?.clone())
         .tooltip("Voice Dictation")
         .menu(&app_menu.menu)
         .build(app)?;
 
-    let window = app.get_webview_window("main").ok_or("нет окна")?;
+    let window = app.get_webview_window("main").ok_or("no window")?;
     // Windows does not let a new window be narrower than ~136 pixels; minWidth in the config works only later.
     window.set_size(LogicalSize::new(SIZE, SIZE))?;
     // WebView content does not report its size to GTK, and without an explicit request the window would be 200×200.

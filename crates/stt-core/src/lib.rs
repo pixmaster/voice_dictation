@@ -2,6 +2,8 @@
 
 pub mod audio;
 mod engine;
+pub mod i18n;
+mod text;
 
 pub use engine::{Engine, join_words};
 pub use tinyasr::{DEFAULT_BEAM, SAMPLE_RATE, Word};

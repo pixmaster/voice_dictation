@@ -17,7 +17,7 @@ pub fn block() {
     if !ACTIVE.swap(true, Ordering::SeqCst) {
         std::thread::spawn(|| {
             if let Err(e) = run() {
-                eprintln!("повторы клавиш не перехвачены: {e}");
+                eprintln!("key repeats are not intercepted: {e}");
             }
             ACTIVE.store(false, Ordering::SeqCst);
         });

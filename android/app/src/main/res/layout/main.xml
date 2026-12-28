@@ -44,6 +44,14 @@
             </LinearLayout>
         </LinearLayout>
 
+        <LinearLayout style="@style/Row">
+            <LinearLayout style="@style/Label">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/ui_language" android:textSize="18sp" />
+                <Spinner android:id="@+id/ui_language" android:layout_width="match_parent" android:layout_height="48dp" />
+            </LinearLayout>
+        </LinearLayout>
+
         <local.voicedictation.MicButton android:id="@+id/mic"
             android:layout_width="160dp" android:layout_height="160dp" android:layout_gravity="center_horizontal" />
 

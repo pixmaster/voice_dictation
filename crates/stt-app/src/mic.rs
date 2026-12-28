@@ -8,6 +8,8 @@ use cpal::{Device, FromSample, SampleFormat, SizedSample, Stream, StreamConfig, 
 use serde::{Deserialize, Serialize};
 use stt_core::audio::downmix;
 
+use crate::text::text;
+
 /// A microphone in the settings. The name is stored so that it can be shown even when the device is disconnected.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Microphone {
@@ -50,10 +52,10 @@ impl Mic {
             SampleFormat::F32 => open::<f32>(&device, config.into(), tx),
             SampleFormat::I16 => open::<i16>(&device, config.into(), tx),
             SampleFormat::I32 => open::<i32>(&device, config.into(), tx),
-            other => bail!("формат микрофона не поддерживается: {other}"),
+            other => bail!((text().mic_format)(&other.to_string())),
         }
-        .context("не удалось открыть микрофон")?;
-        stream.play().context("не удалось начать запись")?;
+        .context(text().mic_open)?;
+        stream.play().context(text().mic_start)?;
         Ok(Mic { _stream: Some(stream), chunks, rate })
     }
 
@@ -70,14 +72,11 @@ fn input(selected: Option<&Microphone>) -> Result<(Device, SupportedStreamConfig
     let host = cpal::default_host();
     let device = match selected {
         Some(m) => {
-            m.id.parse()
-                .ok()
-                .and_then(|id| host.device_by_id(&id))
-                .with_context(|| format!("микрофон «{}» не подключён, выберите другой в настройках", m.name))?
+            m.id.parse().ok().and_then(|id| host.device_by_id(&id)).with_context(|| (text().mic_missing)(&m.name))?
         }
-        None => host.default_input_device().context("микрофон не найден")?,
+        None => host.default_input_device().context(text().mic_none)?,
     };
-    let config = device.default_input_config().context("микрофон недоступен, проверьте разрешения в системе")?;
+    let config = device.default_input_config().context(text().mic_denied)?;
     Ok((device, config))
 }
 
@@ -113,24 +112,24 @@ mod tests {
 
     /// Only reads device settings, does not start recording.
     #[test]
-    #[ignore = "нужен микрофон"]
+    #[ignore = "needs a microphone"]
     fn every_listed_microphone_can_be_selected() {
         let mics = list();
         assert!(!mics.is_empty());
         for m in std::iter::once(None).chain(mics.iter().map(Some)) {
             let (_, c) = input(m).unwrap();
-            let name = m.map_or("(основной)", |m| &m.name);
-            println!("{name}: {} Гц, {} кан., {}", c.sample_rate(), c.channels(), c.sample_format());
+            let name = m.map_or("(default)", |m| &m.name);
+            println!("{name}: {} Hz, {} ch, {}", c.sample_rate(), c.channels(), c.sample_format());
             assert!(matches!(c.sample_format(), SampleFormat::F32 | SampleFormat::I16 | SampleFormat::I32));
         }
     }
 
     #[test]
     fn missing_microphone_is_named_in_the_error() {
-        for id in ["wasapi:{0.0.1.00000000}.{нет}", "мусор", ""] {
+        for id in ["wasapi:{0.0.1.00000000}.{none}", "garbage", ""] {
             let gone = Microphone { id: id.into(), name: "Гарнитура".into() };
             let e = input(Some(&gone)).err().unwrap().to_string();
-            assert!(e.contains("«Гарнитура» не подключён"), "{e}");
+            assert!(e.contains("Гарнитура"), "{e}");
         }
     }
 }

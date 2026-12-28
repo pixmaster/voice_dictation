@@ -3,7 +3,7 @@ import org.gradle.process.ExecOperations
 
 plugins { id("com.android.application") version "9.2.0" }
 
-val minApi = 29
+val minApi = 31
 
 android {
     namespace = "local.voicedictation"

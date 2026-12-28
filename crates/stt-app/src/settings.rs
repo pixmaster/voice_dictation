@@ -2,6 +2,7 @@ use std::path::Path;
 
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
+use stt_core::i18n::Lang;
 
 use crate::mic::Microphone;
 
@@ -21,6 +22,8 @@ pub struct Settings {
     pub hotkey: String,
     /// Record while the combination is held. Otherwise one press starts recording and another ends it.
     pub hotkey_hold: bool,
+    /// Code of the interface language. An empty string means the system language.
+    pub ui_lang: String,
     /// Position of the button on the screen (physical pixels).
     pub position: Option<(i32, i32)>,
 }
@@ -33,12 +36,17 @@ impl Default for Settings {
             mic: None,
             hotkey: "Ctrl+Alt+D".into(),
             hotkey_hold: false,
+            ui_lang: String::new(),
             position: None,
         }
     }
 }
 
 impl Settings {
+    pub fn ui_lang(&self) -> Lang {
+        Lang::from_tag(&self.ui_lang).unwrap_or_else(Lang::system)
+    }
+
     /// If the file is missing or damaged, returns the default settings.
     pub fn load(path: &Path) -> Settings {
         std::fs::read(path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
@@ -66,6 +74,7 @@ mod tests {
             mic: Some(Microphone { id: "wasapi:{1}".into(), name: "Микрофон".into() }),
             hotkey: String::new(),
             hotkey_hold: true,
+            ui_lang: "en".into(),
             position: Some((-5, 7)),
         };
         s.save(&path).unwrap();

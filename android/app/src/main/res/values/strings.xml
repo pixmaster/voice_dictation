@@ -1,26 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- English is the default: Android uses it when there is no translation into the system language. -->
 <resources>
-    <string name="app">Voice Dictation</string>
-    <string name="voice_input">Voice Dictation: голосовой ввод</string>
-    <string name="floating_button">Voice Dictation: плавающая кнопка</string>
-    <string name="floating_button_about">Показывает кнопку записи поверх приложений и вставляет распознанный текст в поле, где стоит курсор. Содержимое экрана не сохраняется и никуда не отправляется.</string>
-    <string name="mic_title">Микрофон</string>
-    <string name="voice_title">Голосовой ввод</string>
-    <string name="voice_about">Открывается кнопкой микрофона в клавиатуре, если она это поддерживает, или кнопкой смены клавиатуры.</string>
-    <string name="floating_title">Плавающая кнопка</string>
-    <string name="floating_about">Кнопка поверх всех приложений. Работает с любой клавиатурой.</string>
-    <string name="language">Язык речи</string>
-    <string name="try_hint">Нажмите красную кнопку и скажите что-нибудь</string>
-    <string name="allow">Разрешить</string>
-    <string name="enable">Включить</string>
-    <string name="enabled">Включено</string>
-    <string name="listening">Говорите. Нажмите, чтобы закончить</string>
-    <string name="processing">Распознаю…</string>
-    <string name="idle">Нажмите и говорите</string>
-    <string name="keyboard">Вернуться к клавиатуре</string>
-    <string name="notification">Идёт запись</string>
-    <string name="no_mic">Нет доступа к микрофону: откройте приложение Voice Dictation и разрешите его</string>
-    <string name="mic_busy">Микрофон недоступен</string>
-    <string name="no_speech">Речь не распознана</string>
-    <string name="copied">Текст в буфере обмена: поле ввода не найдено</string>
+    <string name="app" translatable="false">Voice Dictation</string>
+    <!-- The language of this file, for the messages of the Rust core. -->
+    <string name="lang">en</string>
+    <string name="voice_input">Voice Dictation: voice input</string>
+    <string name="floating_button">Voice Dictation: floating button</string>
+    <string name="floating_button_about">Shows a record button above other apps and inserts the recognized text into the field where the cursor is. The screen content is not saved or sent anywhere.</string>
+    <string name="mic_title">Microphone</string>
+    <string name="voice_title">Voice input</string>
+    <string name="voice_about">Opens with the microphone key of your keyboard, if it supports this, or with the keyboard switch key.</string>
+    <string name="floating_title">Floating button</string>
+    <string name="floating_about">A button above all apps. Works with any keyboard.</string>
+    <string name="language">Speech language</string>
+    <string name="auto">Detect (may be wrong)</string>
+    <string name="ui_language">Interface language</string>
+    <string name="system_language">Same as the system</string>
+    <string name="try_hint">Tap the red button and say something</string>
+    <string name="allow">Allow</string>
+    <string name="enable">Turn on</string>
+    <string name="enabled">On</string>
+    <string name="listening">Speak. Tap to finish</string>
+    <string name="processing">Recognizing…</string>
+    <string name="idle">Tap and speak</string>
+    <string name="keyboard">Back to the keyboard</string>
+    <string name="notification">Recording</string>
+    <string name="no_mic">No access to the microphone: open the Voice Dictation app and allow it</string>
+    <string name="mic_busy">The microphone is unavailable</string>
+    <string name="no_speech">No speech recognized</string>
+    <string name="copied">The text is in the clipboard: no input field found</string>
 </resources>

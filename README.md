@@ -2,7 +2,7 @@
 
 Dictation into any program. Click the red button that floats above your windows, or press a hotkey, and speak: the text appears where your cursor is. Speech is recognized on the device itself, and recordings are never sent anywhere.
 
-Runs on Windows 11, Linux (X11) and Android 10+. Languages: Russian, English, Ukrainian. The interface is in Russian. Recognition is done by the [tinyasr](https://github.com/dkaraush/tinyasr) library.
+Runs on Windows 11, Linux (X11) and Android 12+. Languages: Russian, English, Ukrainian. The interface is in English or Russian. Recognition is done by the [tinyasr](https://github.com/dkaraush/tinyasr) library.
 
 ## Usage
 
@@ -17,8 +17,8 @@ Runs on Windows 11, Linux (X11) and Android 10+. Languages: Russian, English, Uk
 
 The hotkey has two modes, which you switch in the settings:
 
-- **Press to start, press again to stop** («Нажать, чтобы начать, и ещё раз, чтобы закончить»), the default.
-- **Hold while speaking** («Держать, пока говорите»): recording lasts as long as the keys are held. Clicking the button works as usual.
+- **Press to start, press again to stop**, the default.
+- **Hold while speaking**: recording lasts as long as the keys are held. Clicking the button works as usual.
 
 The settings window also lets you choose the microphone, the key combination and the language. If pasting into the active field is turned off, the text is only copied to the clipboard. It also stays in the clipboard after pasting.
 
@@ -26,14 +26,18 @@ It is better to choose the language explicitly: automatic detection sometimes co
 
 A single recording lasts at most 10 minutes, after which it stops and is recognized automatically.
 
+The interface uses the system language, or English if there is no translation into it. You can choose another language in the settings, separately from the language of speech.
+
 Settings are stored in `%APPDATA%\local.voice-dictation\settings.json`, on Linux in `~/.config/local.voice-dictation/settings.json`.
 
 ### Android
 
 There are two modes, both enabled on the app's main screen:
 
-- **Voice input** («Голосовой ввод»). A separate keyboard with a single red button. Open it with the keyboard switch key: it starts recording right away, inserts the text and returns to the previous keyboard. The microphone key in Gboard opens Google's voice typing, not this one.
-- **Floating button** («Плавающая кнопка»). Stays above all apps and inserts text into the active field. It needs the accessibility service for that. If Android 13 or newer refuses to enable it, open the app info page for Voice Dictation in the phone settings and allow restricted settings in the ⋮ menu.
+- **Voice input**. A separate keyboard with a single red button. Open it with the keyboard switch key: it starts recording right away, inserts the text and returns to the previous keyboard. The microphone key in Gboard opens Google's voice typing, not this one.
+- **Floating button**. Stays above all apps and inserts text into the active field. It needs the accessibility service for that. If Android 13 or newer refuses to enable it, open the app info page for Voice Dictation in the phone settings and allow restricted settings in the ⋮ menu.
+
+The interface language is chosen on the same screen. The names of both modes in the phone settings always follow the system language.
 
 ## Building
 

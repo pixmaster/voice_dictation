@@ -1,0 +1,62 @@
+use super::{Text, Ui};
+
+pub const TEXT: Text = Text {
+    auto: "Detect language (may be wrong)",
+    paste: "Paste into the active field",
+    settings: "Settings…",
+    quit: "Exit",
+    settings_title: "Voice Dictation: settings",
+    system_language: "Same as the system",
+
+    no_speech: "no speech recognized",
+    no_models: "the models folder is not found",
+
+    mic_lost: |error| format!("the microphone was disconnected: {error}"),
+    mic_format: |format| format!("the microphone format is not supported: {format}"),
+    mic_open: "could not open the microphone",
+    mic_start: "could not start recording",
+    mic_missing: |name| format!("the microphone “{name}” is not connected, choose another one in the settings"),
+    mic_none: "no microphone found",
+    mic_denied: "the microphone is unavailable, check the system permissions",
+
+    hotkey_busy: |keys| format!("{keys} is used by another program"),
+    hotkey_unknown: |keys| format!("the key is not supported: {keys}"),
+    hotkey_types: "add Ctrl, Alt or Win, otherwise the key will stop typing",
+    hotkey_reserved: "the program itself needs Ctrl+V to paste text",
+
+    clipboard_unavailable: "the clipboard is unavailable",
+    clipboard_busy: "the clipboard is used by another program",
+    keys_held: "the keys were not released, the text is in the clipboard",
+    paste_blocked: "Windows blocked pasting, the text is in the clipboard",
+    no_x11: "no access to X11, the text is in the clipboard",
+    no_latin_v: "no keyboard layout has a Latin V, the text is in the clipboard",
+
+    ui: Ui {
+        lang: "en",
+        record: "Record",
+        loading: "Loading the model…",
+        recording: "Recording. Click to get the text",
+        processing: "Recognizing…",
+        idle: "Click and speak. Right-click: settings",
+        idle_press: "Click and speak ({keys}). Right-click: settings",
+        idle_hold: "Click or hold {keys} and speak. Right-click: settings",
+        idle_busy: "{keys} is used by another program, choose another combination in the settings",
+
+        settings: "Settings",
+        mic: "Microphone",
+        mic_default: "System default",
+        mic_missing: "not connected",
+        hotkey: "Hotkey",
+        hotkey_none: "Not set",
+        hotkey_off: "Turn off",
+        hotkey_capture: "Press a combination… (Esc: cancel)",
+        hotkey_busy: "The combination is used by another program, choose another one",
+        mode: "Hotkey mode",
+        mode_press: "Press to start, press again to stop",
+        mode_hold: "Hold while speaking",
+        speech_language: "Speech language",
+        paste: "Paste the text into the active field right away",
+        ui_language: "Interface language",
+        saved: "Changes are saved immediately. The text always stays in the clipboard.",
+    },
+};

@@ -13,10 +13,11 @@ use symphonia::core::formats::probe::Hint;
 use symphonia::core::io::MediaSourceStream;
 
 use crate::SAMPLE_RATE;
+use crate::text::text;
 
 /// Reads a whole audio file (wav, mp3, m4a/mp4, flac, ogg, mkv/webm).
 pub fn load(path: &Path) -> Result<Vec<f32>> {
-    let file = File::open(path).with_context(|| format!("не удалось открыть {}", path.display()))?;
+    let file = File::open(path).with_context(|| (text().cannot_open)(path))?;
     let mss = MediaSourceStream::new(Box::new(file), Default::default());
     let mut hint = Hint::new();
     if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
@@ -24,16 +25,16 @@ pub fn load(path: &Path) -> Result<Vec<f32>> {
     }
     let mut format = symphonia::default::get_probe()
         .probe(&hint, mss, Default::default(), Default::default())
-        .with_context(|| format!("неизвестный формат: {}", path.display()))?;
-    let track = format.default_track(TrackType::Audio).context("в файле нет звуковой дорожки")?;
+        .with_context(|| (text().unknown_format)(path))?;
+    let track = format.default_track(TrackType::Audio).context(text().no_track)?;
     let track_id = track.id;
-    let params = track.codec_params.as_ref().and_then(|p| p.audio()).context("нет параметров кодека")?;
+    let params = track.codec_params.as_ref().and_then(|p| p.audio()).context(text().no_codec_params)?;
     let mut decoder = symphonia::default::get_codecs()
         .make_audio_decoder(params, &AudioDecoderOptions::default())
-        .context("кодек не поддерживается")?;
+        .context(text().unknown_codec)?;
 
     let (mut mono, mut rate, mut buf) = (Vec::new(), 0, Vec::<f32>::new());
-    while let Some(packet) = format.next_packet().context("ошибка чтения файла")? {
+    while let Some(packet) = format.next_packet().context(text().read_failed)? {
         if packet.track_id != track_id {
             continue;
         }
@@ -41,7 +42,7 @@ pub fn load(path: &Path) -> Result<Vec<f32>> {
             Ok(audio) => {
                 let spec = audio.spec();
                 if rate != 0 && rate != spec.rate() {
-                    bail!("частота дискретизации меняется посреди файла");
+                    bail!(text().rate_changes);
                 }
                 rate = spec.rate();
                 let channels = spec.channels().count();
@@ -49,11 +50,11 @@ pub fn load(path: &Path) -> Result<Vec<f32>> {
                 downmix(&buf, channels, &mut mono);
             }
             Err(Error::DecodeError(_)) => {} // damaged packet: skip it and read the rest
-            Err(e) => return Err(e).context("ошибка декодирования"),
+            Err(e) => return Err(e).context(text().decode_failed),
         }
     }
     if mono.is_empty() {
-        bail!("в файле нет звука: {}", path.display());
+        bail!((text().no_sound)(path));
     }
     to_16k(mono, rate)
 }
@@ -96,7 +97,7 @@ mod tests {
             let (got, want) = (to_16k(tone(rate), rate).unwrap(), tone(SAMPLE_RATE));
             assert!(got.len().abs_diff(want.len()) <= 1, "{rate}: {}", got.len());
             let worst = got[1000..15000].iter().zip(&want[1000..15000]).map(|(a, b)| (a - b).abs()).fold(0.0, f32::max);
-            assert!(worst < 0.02, "{rate}: расхождение {worst}");
+            assert!(worst < 0.02, "{rate}: off by {worst}");
         }
     }
 }

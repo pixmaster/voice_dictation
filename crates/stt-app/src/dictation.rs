@@ -12,6 +12,7 @@ use tauri::{AppHandle, Emitter, Manager};
 
 use crate::mic::Mic;
 use crate::settings::AUTO;
+use crate::text::text;
 use crate::{paste, prefs};
 
 const MODEL: &str = "en-ru-uk";
@@ -64,14 +65,14 @@ fn dictate(app: &AppHandle, engine: &Engine, commands: &Receiver<Command>) -> Re
     let settings = prefs::current(app);
     let pcm = audio::to_16k(pcm, rate)?;
     let lang = match settings.lang.as_str() {
-        AUTO => engine.detect(&pcm).context("речь не распознана")?.0,
+        AUTO => engine.detect(&pcm).context(text().no_speech)?.0,
         lang => lang.to_string(),
     };
-    let text = join_words(&engine.transcribe(&pcm, &lang, DEFAULT_BEAM, |_| {})?);
-    if text.trim().is_empty() {
-        bail!("речь не распознана");
+    let said = join_words(&engine.transcribe(&pcm, &lang, DEFAULT_BEAM, |_| {})?);
+    if said.trim().is_empty() {
+        bail!(text().no_speech);
     }
-    paste::to_clipboard(&text)?;
+    paste::to_clipboard(&said)?;
     if settings.paste {
         paste::ctrl_v()?;
     }
@@ -89,7 +90,7 @@ fn record(app: &AppHandle, commands: &Receiver<Command>) -> Result<(Vec<f32>, u3
         let lost = mic.drain(&mut pcm);
         let _ = app.emit("level", level(&pcm[before..]));
         match (command, lost) {
-            (_, Err(e)) if pcm.is_empty() => bail!("микрофон отключился: {e}"),
+            (_, Err(e)) if pcm.is_empty() => bail!((text().mic_lost)(&e)),
             (Err(RecvTimeoutError::Timeout) | Ok(Command::Start), Ok(())) if started.elapsed() < MAX_RECORDING => {}
             _ => return Ok((pcm, mic.rate)),
         }
@@ -116,7 +117,7 @@ fn models_dir() -> Result<PathBuf> {
     let exe = std::env::current_exe()?;
     let beside = exe.parent().map(|d| d.join("models"));
     let repo = exe.ancestors().map(|d| d.join("tinyasr/models"));
-    beside.into_iter().chain(repo).find(|d| d.is_dir()).context("не найдена папка с моделями")
+    beside.into_iter().chain(repo).find(|d| d.is_dir()).context(text().no_models)
 }
 
 #[cfg(test)]

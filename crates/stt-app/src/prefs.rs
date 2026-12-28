@@ -4,11 +4,13 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 
 use serde::Serialize;
+use stt_core::i18n::{self, Lang};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 
 use crate::mic::{self, Microphone};
 use crate::settings::Settings;
-use crate::{AppMenu, LANGS, hotkey};
+use crate::text::text;
+use crate::{AppMenu, hotkey, langs};
 
 pub const WINDOW: &str = "settings";
 
@@ -18,6 +20,7 @@ pub struct View {
     settings: Settings,
     mics: Vec<Microphone>,
     langs: [(&'static str, &'static str); 4],
+    ui_langs: Vec<(&'static str, &'static str)>,
     hotkey_active: bool,
 }
 
@@ -39,14 +42,14 @@ pub fn open(app: &AppHandle) {
             return;
         }
         let built = WebviewWindowBuilder::new(&app, WINDOW, WebviewUrl::App("settings.html".into()))
-            .title("Voice Dictation: настройки")
-            .inner_size(480.0, 440.0)
+            .title(text().settings_title)
+            .inner_size(480.0, 490.0)
             .min_inner_size(360.0, 300.0)
             .maximizable(false)
             .focused(!cfg!(feature = "fake-mic"))
             .build();
         if let Err(e) = built {
-            eprintln!("окно настроек не открылось: {e}");
+            eprintln!("the settings window did not open: {e}");
         }
     });
 }
@@ -55,7 +58,8 @@ pub fn open(app: &AppHandle) {
 pub fn settings_view(app: AppHandle) -> View {
     let settings = current(&app);
     let hotkey_active = hotkey::is_active(&app, &settings.hotkey);
-    View { settings, mics: mic::list(), langs: LANGS, hotkey_active }
+    let ui_langs = [("", text().system_language)].into_iter().chain(Lang::ALL.map(|l| (l.code(), l.name()))).collect();
+    View { settings, mics: mic::list(), langs: langs(), ui_langs, hotkey_active }
 }
 
 /// Saves what was chosen in the window. If the new combination cannot be enabled, the previous one stays.
@@ -97,9 +101,13 @@ pub fn update(app: &AppHandle, change: impl FnOnce(&mut Settings)) {
         settings.clone()
     };
     if let Err(e) = settings.save(&path(app)) {
-        eprintln!("настройки не сохранены: {e:#}");
+        eprintln!("the settings are not saved: {e:#}");
     }
+    i18n::set(settings.ui_lang());
     app.state::<AppMenu>().sync(&settings);
+    if let Some(window) = app.get_webview_window(WINDOW) {
+        let _ = window.set_title(text().settings_title);
+    }
     let _ = app.emit("settings", ());
 }
 

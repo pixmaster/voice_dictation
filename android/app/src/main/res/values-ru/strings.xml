@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lang">ru</string>
+    <string name="voice_input">Voice Dictation: голосовой ввод</string>
+    <string name="floating_button">Voice Dictation: плавающая кнопка</string>
+    <string name="floating_button_about">Показывает кнопку записи поверх приложений и вставляет распознанный текст в поле, где стоит курсор. Содержимое экрана не сохраняется и никуда не отправляется.</string>
+    <string name="mic_title">Микрофон</string>
+    <string name="voice_title">Голосовой ввод</string>
+    <string name="voice_about">Открывается кнопкой микрофона в клавиатуре, если она это поддерживает, или кнопкой смены клавиатуры.</string>
+    <string name="floating_title">Плавающая кнопка</string>
+    <string name="floating_about">Кнопка поверх всех приложений. Работает с любой клавиатурой.</string>
+    <string name="language">Язык речи</string>
+    <string name="auto">Определять (может ошибаться)</string>
+    <string name="ui_language">Язык интерфейса</string>
+    <string name="system_language">Как в системе</string>
+    <string name="try_hint">Нажмите красную кнопку и скажите что-нибудь</string>
+    <string name="allow">Разрешить</string>
+    <string name="enable">Включить</string>
+    <string name="enabled">Включено</string>
+    <string name="listening">Говорите. Нажмите, чтобы закончить</string>
+    <string name="processing">Распознаю…</string>
+    <string name="idle">Нажмите и говорите</string>
+    <string name="keyboard">Вернуться к клавиатуре</string>
+    <string name="notification">Идёт запись</string>
+    <string name="no_mic">Нет доступа к микрофону: откройте приложение Voice Dictation и разрешите его</string>
+    <string name="mic_busy">Микрофон недоступен</string>
+    <string name="no_speech">Речь не распознана</string>
+    <string name="copied">Текст в буфере обмена: поле ввода не найдено</string>
+</resources>
