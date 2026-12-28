@@ -1,4 +1,4 @@
-//! Recognition core for Android: the functions of the class `local.voicedictation.Stt`.
+//! Recognition core for Android: the functions of the class `io.github.pixmaster.voicedictation.Stt`.
 //! On other systems the crate is empty, so that it does not break `cargo build` for the whole project.
 #![cfg(target_os = "android")]
 
@@ -38,7 +38,12 @@ fn guard<T>(env: &mut JNIEnv, fallback: T, body: impl FnOnce(&mut JNIEnv) -> Res
 
 /// Loads what recognition in `lang` needs. `ui_lang`: the language of error messages, from then on.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_local_voicedictation_Stt_load(mut env: JNIEnv, _: JClass, ui_lang: JString, lang: JString) {
+pub extern "system" fn Java_io_github_pixmaster_voicedictation_Stt_load(
+    mut env: JNIEnv,
+    _: JClass,
+    ui_lang: JString,
+    lang: JString,
+) {
     guard(&mut env, (), |env| {
         let ui_lang: String = env.get_string(&ui_lang)?.into();
         i18n::set(Lang::from_tag(&ui_lang).unwrap_or(Lang::En));
@@ -49,7 +54,7 @@ pub extern "system" fn Java_local_voicedictation_Stt_load(mut env: JNIEnv, _: JC
 
 /// `pcm`: mono 16 kHz. An empty string means there is no speech.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_local_voicedictation_Stt_transcribe(
+pub extern "system" fn Java_io_github_pixmaster_voicedictation_Stt_transcribe(
     mut env: JNIEnv,
     _: JClass,
     pcm: JFloatArray,

@@ -123,6 +123,7 @@ fn main() {
 }
 
 fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
+    prefs::move_from_old_folder(app.handle());
     let settings = Settings::load(&prefs::path(app.handle()));
     i18n::set(settings.ui_lang());
     let app_menu = AppMenu::new(app, &settings)?;

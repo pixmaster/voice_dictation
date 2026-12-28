@@ -114,3 +114,13 @@ pub fn update(app: &AppHandle, change: impl FnOnce(&mut Settings)) {
 pub fn path(app: &AppHandle) -> PathBuf {
     app.path().app_config_dir().unwrap_or_else(|_| ".".into()).join("settings.json")
 }
+
+/// Up to version 0.1.3 the identifier, and so the settings folder, was `local.voice-dictation`.
+pub fn move_from_old_folder(app: &AppHandle) {
+    // The test copy has its own suffix, so it does not take the settings of the main program.
+    let old = app.config().identifier.replace("io.github.pixmaster.voicedictation", "local.voice-dictation");
+    let Ok(dir) = app.path().config_dir() else { return };
+    if let Err(e) = Settings::relocate(&dir.join(old).join("settings.json"), &path(app)) {
+        eprintln!("the settings are not moved from the old folder: {e:#}");
+    }
+}

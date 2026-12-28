@@ -90,7 +90,7 @@ The program uses the mouse, focus, clipboard and microphone of whoever is at the
 The test build:
 
 ```bash
-TAURI_CONFIG='{"identifier":"local.voice-dictation.test"}' cargo build --release -p stt-app --features fake-mic
+TAURI_CONFIG='{"identifier":"io.github.pixmaster.voicedictation.test"}' cargo build --release -p stt-app --features fake-mic
 ```
 
 The separate `identifier` gives the copy its own settings and lets it run next to the main program. With `fake-mic`, these variables apply:

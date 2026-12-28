@@ -1,6 +1,6 @@
 // Checks the widget on Windows through CDP, without touching the mouse, focus or clipboard: interface languages,
 // saving the settings, error messages, a recording of silence. Takes about 5 seconds. Needs a test build:
-//   TAURI_CONFIG='{"identifier":"local.voice-dictation.test"}' cargo build --release -p stt-app --features fake-mic
+//   TAURI_CONFIG='{"identifier":"io.github.pixmaster.voicedictation.test"}' cargo build --release -p stt-app --features fake-mic
 //   node thinking_data/scripts/check-widget.mjs
 // Screenshots: target/check/widget-*.png
 import { spawn } from "node:child_process";
@@ -10,7 +10,7 @@ import { join } from "node:path";
 const root = join(import.meta.dirname, "../..");
 const exe = join(root, "target/release/voice-dictation.exe");
 const out = join(root, "target/check");
-const dir = join(process.env.APPDATA, "local.voice-dictation.test");
+const dir = join(process.env.APPDATA, "io.github.pixmaster.voicedictation.test");
 const file = join(dir, "settings.json");
 const PORT = 9333;
 

@@ -1,4 +1,4 @@
-package local.voicedictation
+package io.github.pixmaster.voicedictation
 
 /** The Rust core (crates/stt-android). Calls take a long time: never make them from the main thread. */
 object Stt {

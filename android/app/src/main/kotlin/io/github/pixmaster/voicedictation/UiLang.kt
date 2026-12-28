@@ -1,4 +1,4 @@
-package local.voicedictation
+package io.github.pixmaster.voicedictation
 
 import android.content.Context
 import android.content.res.Configuration

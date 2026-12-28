@@ -57,6 +57,21 @@ impl Settings {
         }
         Ok(std::fs::write(path, serde_json::to_vec_pretty(self)?)?)
     }
+
+    /// Moves the file to a new place, unless there is one already. The old folder is removed if nothing else is in it.
+    pub fn relocate(old: &Path, new: &Path) -> Result<()> {
+        if new.exists() || !old.exists() {
+            return Ok(());
+        }
+        if let Some(dir) = new.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        std::fs::rename(old, new)?;
+        if let Some(dir) = old.parent() {
+            let _ = std::fs::remove_dir(dir);
+        }
+        Ok(())
+    }
 }
 
 /// The language of speech for a system language, or English if the model does not know it.
@@ -107,5 +122,22 @@ mod tests {
         std::fs::write(&path, "{").unwrap();
         assert_eq!(Settings::load(&path), Settings::default());
         std::fs::remove_dir_all(path.parent().unwrap()).unwrap();
+    }
+
+    #[test]
+    fn relocates_once_and_never_overwrites() {
+        let root = std::env::temp_dir().join(format!("stt-relocate-{}", std::process::id()));
+        let (old, new) = (root.join("old/s.json"), root.join("new/s.json"));
+        Settings::relocate(&old, &new).unwrap(); // nothing to move
+        assert!(!new.exists());
+        let first = Settings { hotkey: "Ctrl+Alt+1".into(), ..Settings::default() };
+        first.save(&old).unwrap();
+        Settings::relocate(&old, &new).unwrap();
+        assert_eq!(Settings::load(&new), first);
+        assert!(!old.parent().unwrap().exists());
+        Settings { hotkey: "Ctrl+Alt+2".into(), ..Settings::default() }.save(&old).unwrap();
+        Settings::relocate(&old, &new).unwrap();
+        assert_eq!(Settings::load(&new), first);
+        std::fs::remove_dir_all(root).unwrap();
     }
 }

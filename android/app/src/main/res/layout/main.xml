@@ -52,7 +52,7 @@
             </LinearLayout>
         </LinearLayout>
 
-        <local.voicedictation.MicButton android:id="@+id/mic"
+        <io.github.pixmaster.voicedictation.MicButton android:id="@+id/mic"
             android:layout_width="160dp" android:layout_height="160dp" android:layout_gravity="center_horizontal" />
 
         <EditText android:id="@+id/text"

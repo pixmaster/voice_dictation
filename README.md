@@ -28,7 +28,7 @@ A single recording lasts at most 10 minutes, after which it stops and is recogni
 
 The interface uses the system language, or English if there is no translation into it. You can choose another language in the settings, separately from the language of speech.
 
-Settings are stored in `%APPDATA%\local.voice-dictation\settings.json`, on Linux in `~/.config/local.voice-dictation/settings.json`.
+Settings are stored in `%APPDATA%\io.github.pixmaster.voicedictation\settings.json`, on Linux in `~/.config/io.github.pixmaster.voicedictation/settings.json`.
 
 ### Android
 

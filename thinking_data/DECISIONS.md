@@ -14,7 +14,7 @@ This file describes the present: when a decision changes, correct it here instea
 - **Every commit raises the patch version**, the same for all platforms, as in the author's project `lang-cards`. No husky: the project has no npm dependencies, so the hook is turned on with `core.hooksPath`.
 - **Android releases are signed with the author's key.** Losing it means users have to uninstall the app to get an update, so a copy of it has to be kept outside the project folder. Version 0.1.1 went out signed with the debug key.
 - **License:** GPL-3.0-or-later, required by tinyasr.
-- **Name:** Voice Dictation, identifier `local.voice-dictation`, program `voice-dictation`. The crate is still called `stt-app`, and the project was once called `transcript_audio`.
+- **Name:** Voice Dictation, program `voice-dictation`. The identifier is `io.github.pixmaster.voicedictation` on all platforms, from the author's GitHub account, as in `lang-cards`. Do not change it: for Android that is a different app, and on the computer it is the name of the settings folder. Up to version 0.1.3 it was `local.voicedictation` on Android and `local.voice-dictation` on the computer, from where the widget moves the settings. The crate is still called `stt-app`, and the project was once called `transcript_audio`.
 
 ## Languages
 

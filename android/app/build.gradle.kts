@@ -18,11 +18,11 @@ val localProperties = Properties().apply {
 }
 
 android {
-    namespace = "local.voicedictation"
+    namespace = "io.github.pixmaster.voicedictation"
     compileSdk = 36
     ndkVersion = "30.0.16248370"
     defaultConfig {
-        applicationId = "local.voicedictation"
+        applicationId = "io.github.pixmaster.voicedictation"
         minSdk = minApi
         targetSdk = 36
         // Android refuses to install a lower code over a higher one.

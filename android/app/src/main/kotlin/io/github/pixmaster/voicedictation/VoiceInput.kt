@@ -1,4 +1,4 @@
-package local.voicedictation
+package io.github.pixmaster.voicedictation
 
 import android.inputmethodservice.InputMethodService
 import android.view.View

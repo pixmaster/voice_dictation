@@ -13,7 +13,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 const root = join(import.meta.dirname, "../..");
 const out = join(root, "target/check");
 const apk = join(root, "android/app/build/outputs/apk/debug/app-debug.apk");
-const APP = "local.voicedictation";
+const APP = "io.github.pixmaster.voicedictation";
 const PREFS = "shared_prefs/settings.xml";
 const PORT = 5584; // not the usual 5554, so as not to meet an emulator that is already open
 const SERIAL = `emulator-${PORT}`;

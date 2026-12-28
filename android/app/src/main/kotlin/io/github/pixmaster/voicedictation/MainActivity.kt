@@ -1,4 +1,4 @@
-package local.voicedictation
+package io.github.pixmaster.voicedictation
 
 import android.Manifest.permission.RECORD_AUDIO
 import android.app.Activity

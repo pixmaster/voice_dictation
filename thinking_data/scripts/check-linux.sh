@@ -15,7 +15,7 @@ check() { # name, got, wanted
 }
 in_locale() { env -u LANGUAGE -u LC_ALL -u LC_MESSAGES LANG="$1" "${@:2}"; }
 
-TAURI_CONFIG='{"identifier":"local.voice-dictation.test"}' \
+TAURI_CONFIG='{"identifier":"io.github.pixmaster.voicedictation.test"}' \
   cargo build -q --release -p stt-app -p stt-cli --features stt-app/fake-mic || exit 1
 
 en="Transcribes audio files into text, entirely on this computer"
