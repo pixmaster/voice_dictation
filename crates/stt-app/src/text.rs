@@ -2,6 +2,7 @@
 
 mod en;
 mod ru;
+mod sk;
 
 use serde::Serialize;
 use stt_core::i18n::{self, Lang};
@@ -78,6 +79,7 @@ pub fn text() -> &'static Text {
     match i18n::current() {
         Lang::En => &en::TEXT,
         Lang::Ru => &ru::TEXT,
+        Lang::Sk => &sk::TEXT,
     }
 }
 

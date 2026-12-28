@@ -27,7 +27,7 @@ class Prefs(context: Context) {
 
     companion object {
         /** Languages of speech. Auto-detection ([AUTO]) confuses similar languages in short phrases, so it comes last. */
-        val LANGS = listOf("ru" to "Русский", "en" to "English", "uk" to "Українська")
+        val LANGS = listOf("ru" to "Русский", "en" to "English", "uk" to "Українська", "sk" to "Slovenčina")
         const val AUTO = "auto"
 
         /** The first of the phone's languages that the model knows, otherwise English. */

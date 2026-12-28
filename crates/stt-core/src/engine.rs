@@ -1,6 +1,7 @@
 use std::fs::File;
 use std::io::{BufReader, Read};
 use std::path::Path;
+use std::sync::{Mutex, OnceLock};
 use std::thread;
 
 use anyhow::{Context, Result, anyhow};
@@ -10,62 +11,73 @@ use tinyasr::{Files, Models, Transcription, Word, lid};
 use crate::embedded;
 use crate::text::text;
 
-/// Loaded models. Expensive to create, cheap to use: keep one for the whole run.
+/// Language value meaning "detect from the recording".
+pub const AUTO: &str = "auto";
+
+/// Provides the model files (`*.gz`) by name.
+type Open = Box<dyn Fn(&str) -> Result<Box<dyn Read>> + Send + Sync>;
+
+/// Recognition models. Each one is loaded on first use and then stays in memory: keep one engine for the whole run.
 pub struct Engine {
-    models: Models,
-    lid: lid::Model,
+    open: Open,
+    threads: usize,
+    recognizers: Vec<Recognizer>,
+    lid: Lazy<lid::Model>,
+}
+
+/// One recognition model and the languages it is used for.
+struct Recognizer {
+    model: String,
+    langs: Vec<String>,
+    loaded: Lazy<Models>,
 }
 
 impl Engine {
-    /// The model built into the program.
-    pub fn embedded(threads: usize) -> Result<Engine> {
-        Engine::load_with(embedded::file, embedded::MODEL, threads)
+    /// The models built into the program.
+    pub fn embedded(threads: usize) -> Engine {
+        let recognizers = embedded::MODELS.map(|(model, langs)| Recognizer {
+            model: model.into(),
+            langs: langs.iter().map(|l| l.to_string()).collect(),
+            loaded: Lazy::default(),
+        });
+        let open: Open = Box::new(|name| Ok(Box::new(embedded::file(name)?)));
+        Engine { open, threads, recognizers: recognizers.into(), lid: Lazy::default() }
     }
 
     /// `dir`: folder with tinyasr models (`*.gz`), `model`: name without the extension, for example `en-ru-uk`.
     pub fn load(dir: &Path, model: &str, threads: usize) -> Result<Engine> {
-        let open = |name: &str| {
+        let dir = dir.to_owned();
+        let open: Open = Box::new(move |name| {
             let path = dir.join(name);
-            File::open(&path).with_context(|| (text().cannot_open)(&path))
-        };
-        Engine::load_with(open, model, threads)
-    }
-
-    /// `open` provides the model files (`*.gz`) by name.
-    fn load_with<R: Read>(open: impl Fn(&str) -> Result<R> + Sync, model: &str, threads: usize) -> Result<Engine> {
-        let read = |name: &str| -> Result<Vec<u8>> {
-            let mut out = Vec::new();
-            GzDecoder::new(BufReader::new(open(name)?))
-                .read_to_end(&mut out)
-                .with_context(|| (text().model_damaged)(name))?;
-            Ok(out)
-        };
-        let (asr, vad, lid, para) = thread::scope(|s| {
-            let asr = s.spawn(|| read(&format!("{model}.tzf.gz")));
-            let lid = s.spawn(|| read("tinylid.bin.gz"));
-            let vad = read("silero_vad.onnx.gz");
-            let para = read("tinypar.tpar.gz");
-            (asr.join().unwrap(), vad, lid.join().unwrap(), para)
+            Ok(Box::new(File::open(&path).with_context(|| (text().cannot_open)(&path))?))
         });
-        let vad = vad?;
-        let files = Files { asr: &asr?, vad: &vad };
-        let mut models = Models::load(files).map_err(|e| anyhow!((text().model_failed)(model, e)))?;
-        models.set_para(Some(&para?)).map_err(|e| anyhow!("tinypar: {e}"))?;
-        models.set_threads(threads);
-        let mut lid = lid::Model::from_bytes(&lid?).map_err(|e| anyhow!("tinylid: {e}"))?;
-        lid.set_vad(&vad).map_err(|e| anyhow!("tinylid: {e}"))?;
-        lid.set_threads(threads);
-        Ok(Engine { models, lid })
+        let mut engine = Engine { open, threads, recognizers: Vec::new(), lid: Lazy::default() };
+        let loaded = engine.load_recognizer(model)?;
+        let langs = loaded.langs().into_iter().map(String::from).collect();
+        engine.recognizers.push(Recognizer { model: model.into(), langs, loaded: loaded.into() });
+        Ok(engine)
     }
 
-    /// Languages of the loaded model.
+    /// Languages of speech.
     pub fn langs(&self) -> Vec<&str> {
-        self.models.langs()
+        self.recognizers.iter().flat_map(|r| &r.langs).map(String::as_str).collect()
     }
 
-    /// The spoken language, out of those the model knows, and the confidence. `None`: there is no speech.
-    pub fn detect(&self, pcm: &[f32]) -> Option<(String, f32)> {
-        self.lid.detect(pcm, &self.langs())
+    /// Loads in advance what recognition in this language needs. For [`AUTO`] the model with the most languages is
+    /// loaded; another one, if the speech turns out to need it, is loaded later.
+    pub fn prepare(&self, lang: &str) -> Result<()> {
+        if lang == AUTO {
+            self.lid()?;
+            self.recognizer(self.langs()[0])?;
+        } else {
+            self.recognizer(lang)?;
+        }
+        Ok(())
+    }
+
+    /// The spoken language, out of [`Engine::langs`], and the confidence. `None`: there is no speech.
+    pub fn detect(&self, pcm: &[f32]) -> Result<Option<(String, f32)>> {
+        Ok(self.lid()?.detect(pcm, &self.langs()))
     }
 
     /// Recognizes a whole recording. `on_piece` receives finished pieces as they are transcribed.
@@ -76,7 +88,7 @@ impl Engine {
         beam: usize,
         mut on_piece: impl FnMut(&[Word]),
     ) -> Result<Vec<Word>> {
-        let mut t = Transcription::new(&self.models, lang, beam).map_err(|e| anyhow!(e))?;
+        let mut t = Transcription::new(self.recognizer(lang)?, lang, beam).map_err(|e| anyhow!(e))?;
         t.push(pcm);
         t.finish();
         let mut words = Vec::new();
@@ -85,6 +97,73 @@ impl Engine {
             words.extend(piece);
         }
         Ok(words)
+    }
+
+    /// The model for the language, loaded if necessary.
+    fn recognizer(&self, lang: &str) -> Result<&Models> {
+        let knows = |r: &&Recognizer| r.langs.iter().any(|l| l.eq_ignore_ascii_case(lang));
+        let found = self.recognizers.iter().find(knows);
+        let found = found.with_context(|| (text().unknown_lang)(lang, &self.langs().join(", ")))?;
+        found.loaded.get(|| self.load_recognizer(&found.model))
+    }
+
+    fn load_recognizer(&self, model: &str) -> Result<Models> {
+        let (asr, vad, para) = thread::scope(|s| {
+            let asr = s.spawn(|| self.read(&format!("{model}.tzf.gz")));
+            let (vad, para) = (self.read("silero_vad.onnx.gz"), self.read("tinypar.tpar.gz"));
+            (asr.join().unwrap(), vad, para)
+        });
+        let files = Files { asr: &asr?, vad: &vad? };
+        let mut models = Models::load(files).map_err(|e| anyhow!((text().model_failed)(model, e)))?;
+        models.set_para(Some(&para?)).map_err(|e| anyhow!("tinypar: {e}"))?;
+        models.set_threads(self.threads);
+        Ok(models)
+    }
+
+    fn lid(&self) -> Result<&lid::Model> {
+        self.lid.get(|| {
+            let mut lid = lid::Model::from_bytes(&self.read("tinylid.bin.gz")?).map_err(|e| anyhow!("tinylid: {e}"))?;
+            lid.set_vad(&self.read("silero_vad.onnx.gz")?).map_err(|e| anyhow!("tinylid: {e}"))?;
+            lid.set_threads(self.threads);
+            Ok(lid)
+        })
+    }
+
+    fn read(&self, name: &str) -> Result<Vec<u8>> {
+        let mut out = Vec::new();
+        GzDecoder::new(BufReader::new((self.open)(name)?))
+            .read_to_end(&mut out)
+            .with_context(|| (text().model_damaged)(name))?;
+        Ok(out)
+    }
+}
+
+/// A value loaded on first use; other threads wait for it meanwhile. After an error the next call tries again.
+struct Lazy<T> {
+    value: OnceLock<T>,
+    loading: Mutex<()>,
+}
+
+impl<T> Lazy<T> {
+    fn get(&self, load: impl FnOnce() -> Result<T>) -> Result<&T> {
+        let _one_at_a_time = self.loading.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(value) = self.value.get() {
+            return Ok(value);
+        }
+        let value = load()?;
+        Ok(self.value.get_or_init(|| value))
+    }
+}
+
+impl<T> Default for Lazy<T> {
+    fn default() -> Self {
+        Lazy { value: OnceLock::new(), loading: Mutex::default() }
+    }
+}
+
+impl<T> From<T> for Lazy<T> {
+    fn from(value: T) -> Self {
+        Lazy { value: value.into(), loading: Mutex::default() }
     }
 }
 
@@ -105,11 +184,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn embedded_model_loads() {
-        let engine = Engine::embedded(4).unwrap();
-        for lang in ["en", "ru", "uk"] {
-            assert!(engine.langs().contains(&lang), "{lang}");
+    fn embedded_models_know_their_languages() {
+        let engine = Engine::embedded(4);
+        assert_eq!(engine.langs(), ["ru", "en", "uk", "sk"]);
+        for lang in engine.langs() {
+            assert!(engine.recognizer(lang).unwrap().langs().contains(&lang), "{lang}");
         }
+        let error = engine.prepare("de").unwrap_err().to_string();
+        assert!(error.contains("de") && error.contains("ru, en, uk, sk"), "{error}");
     }
 
     #[test]

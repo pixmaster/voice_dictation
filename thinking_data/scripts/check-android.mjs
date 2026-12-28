@@ -82,12 +82,38 @@ async function startEmulator() {
 
 const saved = (name) => sh(`run-as ${APP} cat ${PREFS}`).match(`name="${name}">(\\w*)`)?.[1];
 
+/** Replaces the microphone. [sound]: 16 kHz, mono, f32. */
+function setSound(sound) {
+	const file = join(out, "fake_mic.f32");
+	writeFileSync(file, sound);
+	adb("push", file, "/data/local/tmp/fake_mic.f32");
+	sh(`run-as ${APP} mkdir -p files; run-as ${APP} cp /data/local/tmp/fake_mic.f32 files/fake_mic.f32`);
+}
+const SILENCE = Buffer.alloc(64_000); // one second
+
+/** Slovak needs the second model. The recording is downloaded by measure-accuracy.mjs. */
+async function checkSlovakSpeech(list) {
+	const recording = join(out, "fleurs/sk/test/10051555811813730705.wav");
+	if (!existsSync(recording)) return console.log("     no recording, run measure-accuracy.mjs sk: Slovak speech is skipped");
+	const wav = readFileSync(recording);
+	setSound(wav.subarray(wav.indexOf("data") + 8));
+	tap(list.find((n) => n.id === "mic").at);
+	let heard = "";
+	for (let i = 0; i < 10 && !heard.includes("Madagaskar"); i++) {
+		await sleep(1000);
+		heard = nodes().find((n) => n.id === "text")?.text ?? "";
+	}
+	check("Slovak speech", heard.startsWith("Madagaskar je zďaleka"), heard);
+	setSound(SILENCE);
+}
+
 async function checkScreen() {
 	let list;
 	for (const [tag, label, speech] of [
 		["en-US", "Interface language", "en"],
 		["ru-RU", "Язык интерфейса", "ru"],
 		["uk-UA", "Interface language", "uk"],
+		["sk-SK", "Jazyk rozhrania", "sk"],
 		["de-DE", "Interface language", "en"],
 	]) {
 		sh(`am force-stop ${APP}; run-as ${APP} rm -f ${PREFS}`); // as on first launch
@@ -96,6 +122,7 @@ async function checkScreen() {
 		list = nodes();
 		check(`system language ${tag}`, texts(list).includes(label), texts(list));
 		check("language of speech", saved("lang") === speech, saved("lang"));
+		if (speech === "sk") await checkSlovakSpeech(list);
 	}
 	tap(list.find((n) => n.text === "Same as the system").at);
 	await sleep(700);
@@ -168,10 +195,7 @@ try {
 	}
 	adb("install", "-r", "-g", apk);
 	console.log(seconds(), "the app is installed");
-	const silence = join(out, "fake_mic.f32"); // one second: 16 kHz, mono, f32
-	writeFileSync(silence, Buffer.alloc(64_000));
-	adb("push", silence, "/data/local/tmp/fake_mic.f32");
-	sh(`run-as ${APP} mkdir -p files; run-as ${APP} cp /data/local/tmp/fake_mic.f32 files/fake_mic.f32`);
+	setSound(SILENCE);
 	await checkServices(await checkScreen());
 	const crashes = sh(`logcat -d -b crash | grep -A8 ${APP}`);
 	check("no crashes", crashes === "", crashes);

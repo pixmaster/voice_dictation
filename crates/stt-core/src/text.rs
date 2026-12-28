@@ -2,6 +2,7 @@
 
 mod en;
 mod ru;
+mod sk;
 
 use std::path::Path;
 
@@ -19,11 +20,13 @@ pub struct Text {
     pub no_sound: fn(&Path) -> String,
     pub model_damaged: fn(file: &str) -> String,
     pub model_failed: fn(model: &str, error: &str) -> String,
+    pub unknown_lang: fn(lang: &str, known: &str) -> String,
 }
 
 pub fn text() -> &'static Text {
     match i18n::current() {
         Lang::En => &en::TEXT,
         Lang::Ru => &ru::TEXT,
+        Lang::Sk => &sk::TEXT,
     }
 }

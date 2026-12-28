@@ -6,7 +6,7 @@ use std::time::Instant;
 use anyhow::{Context, Result};
 use clap::Parser;
 use stt_core::i18n::{self, Lang};
-use stt_core::{DEFAULT_BEAM, EMBEDDED_MODEL, Engine, SAMPLE_RATE, audio, join_words};
+use stt_core::{AUTO, DEFAULT_BEAM, Engine, SAMPLE_RATE, audio, join_words};
 use text::{Timing, text};
 
 #[derive(Parser)]
@@ -14,10 +14,10 @@ use text::{Timing, text};
 struct Args {
     #[arg(required = true, help = text().files)]
     files: Vec<PathBuf>,
-    #[arg(short, long, default_value = "auto", help = text().lang)]
+    #[arg(short, long, default_value = AUTO, help = text().lang)]
     lang: String,
-    #[arg(short, long, default_value = EMBEDDED_MODEL, help = text().model)]
-    model: String,
+    #[arg(short, long, help = text().model)]
+    model: Option<String>,
     #[arg(long, help = text().models_dir)]
     models_dir: Option<PathBuf>,
     #[arg(short, long, default_value_t = 4, help = text().threads)]
@@ -32,11 +32,16 @@ fn main() -> Result<()> {
     i18n::set(Lang::system()); // before parsing: --help is translated too
     let args = Args::parse();
     let t = Instant::now();
-    let engine = match &args.models_dir {
-        None if args.model == EMBEDDED_MODEL => Engine::embedded(args.threads)?,
-        dir => Engine::load(dir.as_deref().unwrap_or(Path::new("tinyasr/models")), &args.model, args.threads)?,
+    let engine = match (&args.models_dir, &args.model) {
+        (None, None) => Engine::embedded(args.threads),
+        (dir, model) => Engine::load(
+            dir.as_deref().unwrap_or(Path::new("tinyasr/models")),
+            model.as_deref().unwrap_or("en-ru-uk"),
+            args.threads,
+        )?,
     };
-    eprintln!("{}", (text().loaded)(&args.model, ms(t)));
+    engine.prepare(&args.lang)?;
+    eprintln!("{}", (text().loaded)(ms(t)));
 
     let (mut failed, many) = (0, args.files.len() > 1);
     for file in &args.files {
@@ -60,8 +65,8 @@ fn run(engine: &Engine, args: &Args, file: &Path) -> Result<()> {
     let (read, sound) = (ms(t), pcm.len() as f64 / SAMPLE_RATE as f64);
 
     let t = Instant::now();
-    let lang = if args.lang == "auto" {
-        let (lang, p) = engine.detect(&pcm).context(text().no_speech)?;
+    let lang = if args.lang == AUTO {
+        let (lang, p) = engine.detect(&pcm)?.context(text().no_speech)?;
         eprintln!("{}", (text().detected)(&lang, p * 100.0));
         lang
     } else {
@@ -69,6 +74,7 @@ fn run(engine: &Engine, args: &Args, file: &Path) -> Result<()> {
     };
     let detect = ms(t);
 
+    engine.prepare(&lang)?; // the language may need another model, and loading it is not recognition
     let t = Instant::now();
     let words = engine.transcribe(&pcm, &lang, args.beam, |_| {})?;
     let recognize = ms(t);

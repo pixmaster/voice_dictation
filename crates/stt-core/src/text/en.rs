@@ -12,4 +12,5 @@ pub const TEXT: Text = Text {
     no_sound: |path| format!("the file has no sound: {}", path.display()),
     model_damaged: |file| format!("the model file is damaged: {file}"),
     model_failed: |model, error| format!("model {model}: {error}"),
+    unknown_lang: |lang, known| format!("the language {lang} is not supported, only: {known}"),
 };

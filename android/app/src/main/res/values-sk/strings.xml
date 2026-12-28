@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lang">sk</string>
+    <string name="voice_input">Voice Dictation: hlasový vstup</string>
+    <string name="floating_button">Voice Dictation: plávajúce tlačidlo</string>
+    <string name="floating_button_about">Zobrazuje tlačidlo nahrávania nad ostatnými aplikáciami a vkladá rozpoznaný text do poľa, v ktorom je kurzor. Obsah obrazovky sa neukladá ani nikam neposiela.</string>
+    <string name="mic_title">Mikrofón</string>
+    <string name="voice_title">Hlasový vstup</string>
+    <string name="voice_about">Otvára sa tlačidlom mikrofónu na klávesnici, ak to klávesnica podporuje, alebo tlačidlom na prepnutie klávesnice.</string>
+    <string name="floating_title">Plávajúce tlačidlo</string>
+    <string name="floating_about">Tlačidlo nad všetkými aplikáciami. Funguje s každou klávesnicou.</string>
+    <string name="language">Jazyk reči</string>
+    <string name="auto">Rozpoznať (môže sa pomýliť)</string>
+    <string name="ui_language">Jazyk rozhrania</string>
+    <string name="system_language">Podľa systému</string>
+    <string name="try_hint">Ťuknite na červené tlačidlo a niečo povedzte</string>
+    <string name="allow">Povoliť</string>
+    <string name="enable">Zapnúť</string>
+    <string name="enabled">Zapnuté</string>
+    <string name="listening">Hovorte. Ťuknutím skončíte</string>
+    <string name="processing">Rozpoznáva sa…</string>
+    <string name="idle">Ťuknite a hovorte</string>
+    <string name="keyboard">Späť na klávesnicu</string>
+    <string name="notification">Nahráva sa</string>
+    <string name="no_mic">Bez prístupu k mikrofónu: otvorte aplikáciu Voice Dictation a povoľte ho</string>
+    <string name="mic_busy">Mikrofón nie je dostupný</string>
+    <string name="no_speech">Nerozpoznala sa žiadna reč</string>
+    <string name="copied">Text je v schránke: nenašlo sa pole na písanie</string>
+</resources>

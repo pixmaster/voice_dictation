@@ -60,12 +60,12 @@ class Dictation(private val context: Context, private val onState: (State) -> Un
         val lang = Prefs(context).lang
         val uiLang = context.text(R.string.lang)
         update(State.Recording(0f))
-        thread { runCatching { Stt.load(uiLang) } } // the model has time to load while the person is speaking
+        thread { runCatching { Stt.load(uiLang, lang) } } // the model has time to load while the person is speaking
         thread {
             val result = runCatching {
                 val pcm = record(job) { post(job, State.Recording(it)) }
                 post(job, State.Processing)
-                Stt.load(uiLang)
+                Stt.load(uiLang, lang)
                 Stt.transcribe(pcm, lang).trim().ifEmpty { error(context.text(R.string.no_speech)) }
             }
             post(job, result.fold({ State.Done(it) }, { State.Failed(it.message ?: it.toString()) }))

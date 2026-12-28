@@ -6,6 +6,5 @@ mod engine;
 pub mod i18n;
 mod text;
 
-pub use embedded::MODEL as EMBEDDED_MODEL;
-pub use engine::{Engine, join_words};
+pub use engine::{AUTO, Engine, join_words};
 pub use tinyasr::{DEFAULT_BEAM, SAMPLE_RATE, Word};

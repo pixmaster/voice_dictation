@@ -121,8 +121,8 @@ const language = "document.documentElement.lang";
 const fits = "document.documentElement.scrollHeight <= innerHeight";
 const labels = `[...document.querySelectorAll("label, button, option, p.hint")].map((e) => e.textContent.trim()).join(" | ")`;
 const saved = () => JSON.parse(readFileSync(file, "utf8")).ui_lang;
-const choose = (code) =>
-	`{ const s = document.getElementById("ui_lang"); s.value = "${code}"; s.dispatchEvent(new Event("change")); }`;
+const choose = (code, list = "ui_lang") =>
+	`{ const s = document.getElementById("${list}"); s.value = "${code}"; s.dispatchEvent(new Event("change")); }`;
 const saveHotkey = (keys) =>
 	`window.__TAURI__.core.invoke("save_settings", { settings: { ...settings, hotkey: "${keys}" } }).then(() => "saved", String)`;
 
@@ -131,13 +131,14 @@ async function checkAll() {
 	console.log(`# first launch: the system language (regional format: ${system})`);
 	let { button, settings } = await start();
 	const first = await settings.run(language);
-	check("translated", first, /^(ru|en)$/);
+	check("translated", first, /^(ru|en|sk)$/);
 	check("selected", await settings.run(`document.getElementById("ui_lang").value`), "");
 	const speech = await settings.run(`document.getElementById("lang").value`);
-	check("language of speech", speech, first === "ru" ? "ru" : /^(en|uk)$/);
+	check("language of speech", speech, first === "en" ? /^(en|uk)$/ : first);
 
 	for (const [code, idle, label] of [
 		["ru", /^Нажмите и говорите/, "Запись"],
+		["sk", /^Kliknite a hovorte/, "Nahrávať"],
 		["en", /^Click and speak/, "Record"],
 	]) {
 		console.log(`# ${code}: switched without a restart`);
@@ -156,6 +157,7 @@ async function checkAll() {
 	console.log("# messages from Rust, in English");
 	check("hotkey that types", await settings.run(saveHotkey("Shift+D")), /^add Ctrl/);
 	check("reserved hotkey", await settings.run(saveHotkey("Ctrl+V")), /needs Ctrl\+V/);
+	await settings.run(choose("sk", "lang")); // another model, it loads during the recording
 	const [x, y] = await button.run("[innerWidth / 2, innerHeight / 2]");
 	const click = async () => {
 		for (const type of ["mousePressed", "mouseReleased"])

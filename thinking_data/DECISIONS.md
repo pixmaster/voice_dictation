@@ -10,7 +10,7 @@ This file describes the present: when a decision changes, correct it here instea
 - **Windows, Linux and Android are equally important.** Android has two modes, voice input (IME) and the floating button, in native code in `android/`.
 - **Android 12 is the oldest supported version** (`minSdk` 31). The floating button uses functions that appeared only in Android 11, without a replacement for older versions.
 - **The hotkey has two modes:** press to start and press again to stop, or hold while speaking.
-- **The models are built into the programs** on all platforms, so a single file works from any folder. The cost is about 40 MB in each program, including `stt`.
+- **The models are built into the programs** on all platforms, so a single file works from any folder. The cost is about 72 MB in each program, including `stt`: every model with its languages is about 32 MB.
 - **Every commit raises the patch version**, the same for all platforms, as in the author's project `lang-cards`. No husky: the project has no npm dependencies, so the hook is turned on with `core.hooksPath`.
 - **Android releases are signed with the author's key.** Losing it means users have to uninstall the app to get an update, so a copy of it has to be kept outside the project folder. Version 0.1.1 went out signed with the debug key.
 - **License:** GPL-3.0-or-later, required by tinyasr.
@@ -19,7 +19,8 @@ This file describes the present: when a decision changes, correct it here instea
 ## Languages
 
 - **Speech:** on first launch the system language, or English if the model does not know it. After that only the user changes it. Not auto-detection, which confuses Russian and Ukrainian. Measurements are in [README.md](../README.md#quality-and-speed): for Russian, WER is 8.9% with the language set and 12.2% with auto-detection.
-- **Interface:** Russian and English for now. The system language by default, English if there is no translation into it; can be changed in the settings.
+- **Slovak needs a second model,** `pl-cs-sk`. It also knows Polish and Czech, but they are not offered: nobody asked for them, and auto-detection would have to tell them from Slovak. Adding Slovak did not change the accuracy of the other languages, with auto-detection either.
+- **Interface:** Russian, English and Slovak for now. The system language by default, English if there is no translation into it; can be changed in the settings.
 - **"System language" on Windows** means the display language, not the regional format: they often differ.
 - **Texts are Rust structs, not a library with translation files.** There are few of them, and this way a missing translation or a wrong parameter does not compile.
 - **Android has its own language switch** instead of the system per-app one, which appeared only in Android 13.

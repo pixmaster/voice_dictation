@@ -40,20 +40,22 @@ cargo run --release -p stt-cli -- -l ru recording.wav                           
 
 Crates in `crates/`:
 
-- `stt-core`: shared by all platforms. `audio` decodes sound and converts it to 16 kHz mono; `Engine` holds the model, detects the language and recognizes speech; `embedded` holds the model files, built into every program through `include_bytes!`.
+- `stt-core`: shared by all platforms. `audio` decodes sound and converts it to 16 kHz mono; `Engine` detects the language and recognizes speech; `embedded` holds the model files, built into every program through `include_bytes!`, and the list of languages for each model.
 - `stt-cli`: the `stt` program for files.
 - `stt-app`: the Tauri 2 widget for Windows and Linux; the program it builds is called `voice-dictation`.
 - `stt-android`: a JNI wrapper around `stt-core`. The Kotlin app itself is in `android/`; Gradle calls cargo through the `CargoBuild` task.
 
-tinyasr recognizes exactly one language at a time. Auto-detection confuses Russian and Ukrainian, so the default is the system language (English if the model does not know it), not `auto`. Only the `stt` program defaults to `auto`.
+tinyasr recognizes exactly one language at a time. Russian, English and Ukrainian share one model, Slovak has another. `Engine` loads each model on first use and keeps it; `Engine::prepare` loads it in advance, while the person is speaking. Auto-detection confuses Russian and Ukrainian, so the default is the system language (English if the model does not know it), not `auto`. Only the `stt` program defaults to `auto`.
+
+To add a language of speech: `embedded::MODELS` (and `embedded::file` for a new model), `langs()` in `stt-app/src/main.rs`, `Prefs.LANGS` on Android. Measure it, and the others with auto-detection, with `measure-accuracy.mjs`.
 
 ### Interface language
 
 `stt_core::i18n` holds the current language, one per process: `Lang::system()` finds the system one and falls back to English. Do not confuse it with the language of speech (`Settings::lang`).
 
-- The texts are in `src/text/en.rs` and `src/text/ru.rs` of `stt-core`, `stt-cli` and `stt-app`. They fill the same struct `Text`, so a missing translation does not compile. Messages with values are functions: `(text().hotkey_busy)(keys)`.
+- The texts are in `src/text/<code>.rs` (`en`, `ru`, `sk`) of `stt-core`, `stt-cli` and `stt-app`. They fill the same struct `Text`, so a missing translation does not compile. Messages with values are functions: `(text().hotkey_busy)(keys)`.
 - The pages in `ui/` get their texts from `Text::ui` through the command `ui_text`: `i18n.js` puts them into `t` and into elements with `data-i18n`.
-- On Android the texts are in `res/values` (English, the default) and `res/values-ru`. In code use `text(R.string.x)`, not `getString`: services outlive a change of the language.
+- On Android the texts are in `res/values` (English, the default), `res/values-ru` and `res/values-sk`. In code use `text(R.string.x)`, not `getString`: services outlive a change of the language.
 - To add a language: a variant in `Lang`, a file in each `text/` folder (the compiler lists the places), `res/values-<code>` and an entry in `UiLang.LANGS`.
 
 ### Widget (`stt-app`)
@@ -83,6 +85,7 @@ The program uses the mouse, focus, clipboard and microphone of whoever is at the
 - `check-widget.mjs`: the widget on Windows, through CDP. Needs the test build below.
 - `check-linux.sh`: the widget on Linux under Xvfb, also through WSL.
 - `check-android.mjs`: the app in its own emulator without a window.
+- `measure-accuracy.mjs`: WER and CER for every language of speech.
 
 The test build:
 

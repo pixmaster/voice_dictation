@@ -7,7 +7,7 @@ import java.util.Locale
 /** Interface language: the one from the settings, otherwise the system one. */
 object UiLang {
     /** Code to name. An empty code means the system language; its name is in the resources. */
-    val LANGS = listOf("ru" to "Русский", "en" to "English")
+    val LANGS = listOf("ru" to "Русский", "en" to "English", "sk" to "Slovenčina")
 
     /** The same context, but with resources in the interface language. */
     fun wrap(context: Context): Context {

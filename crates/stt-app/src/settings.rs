@@ -7,9 +7,6 @@ use stt_core::i18n::{self, Lang};
 use crate::langs;
 use crate::mic::Microphone;
 
-/// Language value meaning "detect from the recording".
-pub const AUTO: &str = "auto";
-
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
@@ -69,13 +66,23 @@ fn speech_lang(system: &str) -> &'static str {
 
 #[cfg(test)]
 mod tests {
+    use stt_core::{AUTO, Engine};
+
     use super::*;
 
     #[test]
     fn speech_follows_the_system_language() {
-        for (system, speech) in [("ru", "ru"), ("en", "en"), ("uk", "uk"), ("de", "en"), ("c", "en"), ("", "en")] {
+        for (system, speech) in
+            [("ru", "ru"), ("en", "en"), ("uk", "uk"), ("sk", "sk"), ("de", "en"), ("c", "en"), ("", "en")]
+        {
             assert_eq!(speech_lang(system), speech, "{system}");
         }
+    }
+
+    #[test]
+    fn every_language_of_speech_has_a_model() {
+        let offered: Vec<_> = langs().map(|(code, _)| code).into_iter().filter(|code| *code != AUTO).collect();
+        assert_eq!(offered, Engine::embedded(1).langs());
     }
 
     #[test]

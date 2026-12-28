@@ -84,7 +84,7 @@ androidComponents {
     onVariants { variant ->
         val name = variant.name.replaceFirstChar(Char::uppercase)
         val task = tasks.register<CargoBuild>("cargo$name") {
-            // Only the emulator needs x86_64; each architecture adds about 40 MB of models to the APK.
+            // Only the emulator needs x86_64; each architecture adds about 72 MB of models to the APK.
             targets.put("arm64-v8a", "aarch64-linux-android")
             if (variant.debuggable) targets.put("x86_64", "x86_64-linux-android")
             minApi = project.extensions.getByType<com.android.build.api.dsl.ApplicationExtension>().defaultConfig.minSdk

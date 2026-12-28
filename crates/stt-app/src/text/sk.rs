@@ -1,0 +1,61 @@
+use super::{Text, Ui};
+
+pub const TEXT: Text = Text {
+    auto: "Rozpoznať jazyk (môže sa pomýliť)",
+    paste: "Vkladať do aktívneho poľa",
+    settings: "Nastavenia…",
+    quit: "Ukončiť",
+    settings_title: "Voice Dictation: nastavenia",
+    system_language: "Podľa systému",
+
+    no_speech: "nerozpoznala sa žiadna reč",
+
+    mic_lost: |error| format!("mikrofón sa odpojil: {error}"),
+    mic_format: |format| format!("formát mikrofónu nie je podporovaný: {format}"),
+    mic_open: "mikrofón sa nepodarilo otvoriť",
+    mic_start: "nahrávanie sa nepodarilo spustiť",
+    mic_missing: |name| format!("mikrofón „{name}“ nie je pripojený, vyberte iný v nastaveniach"),
+    mic_none: "nenašiel sa žiadny mikrofón",
+    mic_denied: "mikrofón nie je dostupný, skontrolujte povolenia v systéme",
+
+    hotkey_busy: |keys| format!("{keys} používa iný program"),
+    hotkey_unknown: |keys| format!("kláves nie je podporovaný: {keys}"),
+    hotkey_types: "pridajte Ctrl, Alt alebo Win, inak kláves prestane písať",
+    hotkey_reserved: "Ctrl+V potrebuje samotný program na vkladanie textu",
+
+    clipboard_unavailable: "schránka nie je dostupná",
+    clipboard_busy: "schránku používa iný program",
+    keys_held: "klávesy zostali stlačené, text je v schránke",
+    paste_blocked: "Windows zablokoval vloženie, text je v schránke",
+    no_x11: "X11 nie je dostupný, text je v schránke",
+    no_latin_v: "žiadne rozloženie klávesnice nemá latinské V, text je v schránke",
+
+    ui: Ui {
+        lang: "sk",
+        record: "Nahrávať",
+        loading: "Načítava sa model…",
+        recording: "Nahráva sa. Kliknutím získate text",
+        processing: "Rozpoznáva sa…",
+        idle: "Kliknite a hovorte. Pravé tlačidlo: nastavenia",
+        idle_press: "Kliknite a hovorte ({keys}). Pravé tlačidlo: nastavenia",
+        idle_hold: "Kliknite alebo podržte {keys} a hovorte. Pravé tlačidlo: nastavenia",
+        idle_busy: "{keys} používa iný program, vyberte v nastaveniach inú kombináciu",
+
+        settings: "Nastavenia",
+        mic: "Mikrofón",
+        mic_default: "Predvolený v systéme",
+        mic_missing: "nepripojený",
+        hotkey: "Klávesová skratka",
+        hotkey_none: "Nenastavená",
+        hotkey_off: "Vypnúť",
+        hotkey_capture: "Stlačte kombináciu… (Esc: zrušiť)",
+        hotkey_busy: "Kombináciu používa iný program, vyberte inú",
+        mode: "Režim klávesovej skratky",
+        mode_press: "Začať a skončiť stlačením",
+        mode_hold: "Držať počas hovorenia",
+        speech_language: "Jazyk reči",
+        paste: "Hneď vložiť text do aktívneho poľa",
+        ui_language: "Jazyk rozhrania",
+        saved: "Zmeny sa ukladajú hneď. Text vždy zostane v schránke.",
+    },
+};

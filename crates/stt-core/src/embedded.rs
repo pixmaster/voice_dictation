@@ -2,8 +2,9 @@
 
 use anyhow::{Result, bail};
 
-/// Name of the recognition model that is built in.
-pub const MODEL: &str = "en-ru-uk";
+/// Recognition models and the languages each one is used for. `pl-cs-sk` also knows Polish and Czech, but they are not
+/// offered: auto-detection would confuse them with Slovak.
+pub const MODELS: [(&str, &[&str]); 2] = [("en-ru-uk", &["ru", "en", "uk"]), ("pl-cs-sk", &["sk"])];
 
 macro_rules! model {
     ($name:literal) => {
@@ -14,6 +15,7 @@ macro_rules! model {
 pub fn file(name: &str) -> Result<&'static [u8]> {
     Ok(match name {
         "en-ru-uk.tzf.gz" => model!("en-ru-uk.tzf.gz"),
+        "pl-cs-sk.tzf.gz" => model!("pl-cs-sk.tzf.gz"),
         "silero_vad.onnx.gz" => model!("silero_vad.onnx.gz"),
         "tinylid.bin.gz" => model!("tinylid.bin.gz"),
         "tinypar.tpar.gz" => model!("tinypar.tpar.gz"),

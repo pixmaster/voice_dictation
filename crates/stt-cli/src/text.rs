@@ -2,6 +2,7 @@
 
 mod en;
 mod ru;
+mod sk;
 
 use stt_core::i18n::{self, Lang};
 
@@ -16,7 +17,7 @@ pub struct Text {
     pub beam: &'static str,
     pub words: &'static str,
     // messages
-    pub loaded: fn(model: &str, ms: f64) -> String,
+    pub loaded: fn(ms: f64) -> String,
     pub failed: fn(files: usize) -> String,
     pub no_speech: &'static str,
     pub detected: fn(lang: &str, percent: f32) -> String,
@@ -42,5 +43,6 @@ pub fn text() -> &'static Text {
     match i18n::current() {
         Lang::En => &en::TEXT,
         Lang::Ru => &ru::TEXT,
+        Lang::Sk => &sk::TEXT,
     }
 }

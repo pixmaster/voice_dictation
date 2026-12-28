@@ -2,7 +2,7 @@
 
 Dictation into any program. Click the red button that floats above your windows, or press a hotkey, and speak: the text appears where your cursor is. Speech is recognized on the device itself, and recordings are never sent anywhere.
 
-Runs on Windows 11, Linux (X11) and Android 12+. Languages: Russian, English, Ukrainian. The interface is in English or Russian. Recognition is done by the [tinyasr](https://github.com/dkaraush/tinyasr) library.
+Runs on Windows 11, Linux (X11) and Android 12+. Languages: Russian, English, Ukrainian, Slovak. The interface is in English, Russian or Slovak. Recognition is done by the [tinyasr](https://github.com/dkaraush/tinyasr) library.
 
 ## Usage
 
@@ -64,11 +64,11 @@ To raise another number, run `npm version minor --no-git-tag-version` (or `major
 
 ### First step: tinyasr and the models
 
-The library lives in the `tinyasr` folder as a separate repository. A full clone is about 2 GB, so download only what is needed, about 80 MB:
+The library lives in the `tinyasr` folder as a separate repository. A full clone is about 2 GB, so download only what is needed, about 110 MB:
 
 ```powershell
 git clone --filter=blob:none --no-checkout https://github.com/dkaraush/tinyasr.git
-git -C tinyasr sparse-checkout set --no-cone '*' '!models/*' '!web/*' models/en-ru-uk.tzf.gz models/silero_vad.onnx.gz models/tinylid.bin.gz models/tinypar.tpar.gz
+git -C tinyasr sparse-checkout set --no-cone '*' '!models/*' '!web/*' models/en-ru-uk.tzf.gz models/pl-cs-sk.tzf.gz models/silero_vad.onnx.gz models/tinylid.bin.gz models/tinypar.tpar.gz
 git -C tinyasr checkout main
 ```
 
@@ -123,7 +123,7 @@ release.key.password=
 
 Without the key or the password the build stops with an error. To try the app without the key, build it with `gradlew assembleDebug`: the result is `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-To install on a connected phone: `adb install -r release/voice-dictation-android_v0.1.0.apk`. The models are already inside the APK. It is about 40 MB; the debug APK is about 80 MB because it also includes the emulator version. The two are signed with different keys, so remove one before installing the other.
+To install on a connected phone: `adb install -r release/voice-dictation-android_v0.1.0.apk`. The models are already inside the APK. It is about 75 MB; the debug APK is about 150 MB because it also includes the emulator version. The two are signed with different keys, so remove one before installing the other.
 
 ### Checks
 
@@ -141,19 +141,21 @@ The command-line program `stt` transcribes existing recordings: wav, mp3, m4a, m
 release\stt_v0.1.0.exe -l ru recording.mp3
 ```
 
-`-l auto` detects the language from the recording, `--words` prints words with timestamps, and `--help` shows the rest. The `en-ru-uk` model is built in. To use another tinyasr model, name it with `--model`: the program looks for it in `tinyasr/models` relative to the current folder, or in the folder given with `--models-dir`.
+`-l auto` detects the language from the recording, `--words` prints words with timestamps, and `--help` shows the rest. The models for Russian, English, Ukrainian and Slovak are built in. For other languages, name another tinyasr model with `--model`: the program looks for it in `tinyasr/models` relative to the current folder, or in the folder given with `--models-dir`.
 
 ## Quality and speed
 
-Measured on 30 FLEURS recordings per language. WER is the word error rate, CER the character error rate.
+Measured on 30 FLEURS recordings per language with `node thinking_data/scripts/measure-accuracy.mjs`. WER is the word error rate, CER the character error rate.
 
 | Language | Mode | WER | CER |
 | --- | --- | --- | --- |
 | Russian | language set | 8.9% | 3.0% |
 | Ukrainian | language set | 6.1% | 2.1% |
+| Slovak | language set | 4.3% | 1.2% |
 | English | auto-detection | 7.3% | 3.4% |
 | Russian | auto-detection | 12.2% | 4.1% |
 | Ukrainian | auto-detection | 7.3% | 2.6% |
+| Slovak | auto-detection | 4.3% | 1.2% |
 
 On a Ryzen 7 8745HS with 4 threads, recognition runs about 100 times faster than real time: a minute of audio takes about 0.6 s. The model loads in 0.3 s at startup.
 

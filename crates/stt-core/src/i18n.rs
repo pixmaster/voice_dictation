@@ -6,17 +6,19 @@ use std::sync::RwLock;
 pub enum Lang {
     En,
     Ru,
+    Sk,
 }
 
 static CURRENT: RwLock<Lang> = RwLock::new(Lang::En);
 
 impl Lang {
-    pub const ALL: [Lang; 2] = [Lang::Ru, Lang::En];
+    pub const ALL: [Lang; 3] = [Lang::Ru, Lang::En, Lang::Sk];
 
     pub fn code(self) -> &'static str {
         match self {
             Lang::En => "en",
             Lang::Ru => "ru",
+            Lang::Sk => "sk",
         }
     }
 
@@ -25,6 +27,7 @@ impl Lang {
         match self {
             Lang::En => "English",
             Lang::Ru => "Русский",
+            Lang::Sk => "Slovenčina",
         }
     }
 
@@ -62,7 +65,9 @@ mod tests {
 
     #[test]
     fn language_is_found_by_tag() {
-        for (tag, lang) in [("ru", Lang::Ru), ("ru-RU", Lang::Ru), ("RU-by", Lang::Ru), ("en-US", Lang::En)] {
+        for (tag, lang) in
+            [("ru", Lang::Ru), ("ru-RU", Lang::Ru), ("RU-by", Lang::Ru), ("en-US", Lang::En), ("sk-SK", Lang::Sk)]
+        {
             assert_eq!(Lang::from_tag(tag), Some(lang), "{tag}");
         }
         for tag in ["", "uk-UA", "de", "C", "rus", "-ru"] {

@@ -20,8 +20,9 @@ TAURI_CONFIG='{"identifier":"local.voice-dictation.test"}' \
 
 en="Transcribes audio files into text, entirely on this computer"
 ru="Расшифровка аудиофайлов в текст, полностью на этом компьютере"
-for l in ru_RU.UTF-8 en_US.UTF-8 de_DE.UTF-8 uk_UA.UTF-8 C; do
-  case $l in ru*) want=$ru ;; *) want=$en ;; esac
+sk="Prepisuje zvukové súbory na text, úplne na tomto počítači"
+for l in ru_RU.UTF-8 sk_SK.UTF-8 en_US.UTF-8 de_DE.UTF-8 uk_UA.UTF-8 C; do
+  case $l in ru*) want=$ru ;; sk*) want=$sk ;; *) want=$en ;; esac
   check "stt --help, $l" "$(in_locale "$l" "$CARGO_TARGET_DIR/release/stt" --help | head -1)" "$want"
 done
 

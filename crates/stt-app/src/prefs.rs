@@ -19,7 +19,7 @@ pub const WINDOW: &str = "settings";
 pub struct View {
     settings: Settings,
     mics: Vec<Microphone>,
-    langs: [(&'static str, &'static str); 4],
+    langs: [(&'static str, &'static str); 5],
     ui_langs: Vec<(&'static str, &'static str)>,
     hotkey_active: bool,
 }

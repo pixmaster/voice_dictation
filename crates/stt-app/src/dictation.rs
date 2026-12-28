@@ -2,15 +2,15 @@
 
 use std::sync::Mutex;
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
+use std::thread;
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, bail};
 use serde::Serialize;
-use stt_core::{DEFAULT_BEAM, Engine, audio, join_words};
+use stt_core::{AUTO, DEFAULT_BEAM, Engine, audio, join_words};
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::mic::Mic;
-use crate::settings::AUTO;
 use crate::text::text;
 use crate::{paste, prefs};
 
@@ -38,10 +38,10 @@ impl State {
 }
 
 pub fn run(app: AppHandle, commands: Receiver<Command>) {
-    let engine = match Engine::embedded(THREADS) {
-        Ok(engine) => engine,
-        Err(e) => return set_state(&app, "error", format!("{e:#}")),
-    };
+    let engine = Engine::embedded(THREADS);
+    if let Err(e) = engine.prepare(&prefs::current(&app).lang) {
+        return set_state(&app, "error", format!("{e:#}"));
+    }
     set_state(&app, "idle", "");
     let mut held = None;
     while let Some(command) = held.take().or_else(|| commands.recv().ok()) {
@@ -58,12 +58,16 @@ pub fn run(app: AppHandle, commands: Receiver<Command>) {
 }
 
 fn dictate(app: &AppHandle, engine: &Engine, commands: &Receiver<Command>) -> Result<()> {
-    let (pcm, rate) = record(app, commands)?;
+    let (pcm, rate) = thread::scope(|s| {
+        // After a change of the language its model has time to load while the person is speaking.
+        s.spawn(|| engine.prepare(&prefs::current(app).lang));
+        record(app, commands)
+    })?;
     set_state(app, "processing", "");
     let settings = prefs::current(app);
     let pcm = audio::to_16k(pcm, rate)?;
     let lang = match settings.lang.as_str() {
-        AUTO => engine.detect(&pcm).context(text().no_speech)?.0,
+        AUTO => engine.detect(&pcm)?.context(text().no_speech)?.0,
         lang => lang.to_string(),
     };
     let said = join_words(&engine.transcribe(&pcm, &lang, DEFAULT_BEAM, |_| {})?);

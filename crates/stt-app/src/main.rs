@@ -12,8 +12,8 @@ use std::sync::Mutex;
 use std::sync::mpsc::{Sender, channel};
 
 use dictation::{Command, State};
-use settings::{AUTO, Settings};
-use stt_core::i18n;
+use settings::Settings;
+use stt_core::{AUTO, i18n};
 use tauri::menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem};
 use tauri::tray::TrayIconBuilder;
 use tauri::{
@@ -27,8 +27,8 @@ const SIZE: f64 = 72.0;
 const MARGIN: f64 = 24.0;
 
 /// Languages of speech.
-fn langs() -> [(&'static str, &'static str); 4] {
-    [("ru", "Русский"), ("en", "English"), ("uk", "Українська"), (AUTO, text().auto)]
+fn langs() -> [(&'static str, &'static str); 5] {
+    [("ru", "Русский"), ("en", "English"), ("uk", "Українська"), ("sk", "Slovenčina"), (AUTO, text().auto)]
 }
 
 /// Menu of the button and also of the tray icon.
