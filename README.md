@@ -81,7 +81,10 @@ You need [Rust](https://rustup.rs) and Visual Studio Build Tools with the "Deskt
 ```powershell
 npm start        # build and run
 npm run build    # build only
+npm run set:app  # install the build for yourself and start it with Windows
 ```
+
+`npm run set:app` copies the latest `release/voice-dictation*.exe` to `%LOCALAPPDATA%\Programs\voice-dictation\voice-dictation.exe` and, if there is no shortcut yet, adds one to the Startup folder. To update, close the program and run it again after a build. To stop it from starting with Windows, turn it off in Settings → Apps → Startup.
 
 The models are inside the program, so to move it to another computer, copy the `voice-dictation` file alone. `stt` can be copied the same way, but it also needs the Microsoft Visual C++ runtime (`VCRUNTIME140.dll`), which many computers already have.
 

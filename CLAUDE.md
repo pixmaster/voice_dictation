@@ -20,6 +20,7 @@ npm run build            # Windows: voice-dictation.exe and stt.exe
 npm run build:linux      # through WSL, an archive; on Linux itself: bash scripts/build-linux.sh
 npm run build:android    # signed APK; needs ANDROID_HOME or android/local.properties, and the key password there
 npm run release          # empties release/, then all three in turn, from Windows; stops at the first failure
+npm run set:app          # Windows: installs the latest exe from release/ for the current user and adds it to startup
 npm test
 npm run lint             # clippy with -D warnings and cargo fmt --check
 cargo test --release -p stt-app hotkey::tests::accepts_only_safe_combinations   # a single test
