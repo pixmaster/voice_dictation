@@ -21,6 +21,6 @@ archive="release/${name}_v$version.tar.gz"
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/$name" release
-cp "$CARGO_TARGET_DIR"/release/{voice-dictation,stt} LICENSE "$stage/$name/"
+cp "$CARGO_TARGET_DIR"/release/{voice-dictation,stt} LICENSE THIRD-PARTY-LICENSES.txt "$stage/$name/"
 tar -C "$stage" -czf "$archive" "$name"
 ls -lh "$archive"

@@ -80,9 +80,22 @@ abstract class CargoBuild @Inject constructor(private val exec: ExecOperations) 
     }
 }
 
+/** Puts the licenses into the assets of the APK: whoever gets the APK has to get them too. */
+abstract class CopyLicenses : DefaultTask() {
+    @get:InputFiles abstract val files: ConfigurableFileCollection
+    @get:OutputDirectory abstract val out: DirectoryProperty
+
+    @TaskAction
+    fun copy() = files.forEach { it.copyTo(out.get().asFile.resolve(it.name), overwrite = true) }
+}
+
 androidComponents {
     onVariants { variant ->
         val name = variant.name.replaceFirstChar(Char::uppercase)
+        val licenses = tasks.register<CopyLicenses>("copy${name}Licenses") {
+            files.from(listOf("LICENSE", "THIRD-PARTY-LICENSES.txt").map { rootProject.layout.projectDirectory.file("../$it") })
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(licenses, CopyLicenses::out)
         val task = tasks.register<CargoBuild>("cargo$name") {
             // Only the emulator needs x86_64; each architecture adds about 72 MB of models to the APK.
             targets.put("arm64-v8a", "aarch64-linux-android")

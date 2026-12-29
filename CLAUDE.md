@@ -22,7 +22,8 @@ npm run build:android    # signed APK; needs ANDROID_HOME or android/local.prope
 npm run release          # empties release/, then all three in turn, from Windows; stops at the first failure
 npm run set:app          # Windows: installs the latest exe from release/ for the current user and adds it to startup
 npm test
-npm run lint             # clippy with -D warnings and cargo fmt --check
+npm run lint             # clippy with -D warnings, cargo fmt --check and licenses -- --check
+npm run licenses         # rebuilds THIRD-PARTY-LICENSES.txt; run after changing dependencies or updating tinyasr
 cargo test --release -p stt-app hotkey::tests::accepts_only_safe_combinations   # a single test
 cargo test --release -p stt-app -- --ignored                                    # the test that needs a microphone
 cargo run --release -p stt-cli -- -l ru recording.wav                           # check recognition without the UI

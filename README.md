@@ -45,7 +45,7 @@ Run the commands from the repository root. All builds end up in the `release` fo
 
 | Platform | Command | Output |
 | --- | --- | --- |
-| Windows | `npm run build` | `voice-dictation_v0.1.0.exe` and the command-line `stt_v0.1.0.exe` |
+| Windows | `npm run build` | `voice-dictation_v0.1.0.exe`, the command-line `stt_v0.1.0.exe` and `THIRD-PARTY-LICENSES_v0.1.0.txt` |
 | Linux | `npm run build:linux` | `voice-dictation-linux-x86_64_v0.1.0.tar.gz` |
 | Android | `npm run build:android` | `voice-dictation-android_v0.1.0.apk` |
 | All of them, from Windows | `npm run release` | everything above |
@@ -132,7 +132,7 @@ To install on a connected phone: `adb install -r release/voice-dictation-android
 
 ```bash
 npm test          # tests
-npm run lint      # clippy and formatting
+npm run lint      # clippy, formatting and the list of licenses
 npm run format    # fix formatting
 ```
 
@@ -166,8 +166,9 @@ On a Ryzen 7 8745HS with 4 threads, recognition runs about 100 times faster than
 
 - **Windows:** text cannot be pasted into programs running as administrator. It stays in the clipboard.
 - **Linux:** in a Wayland session, pasting only reaches programs running through XWayland. In other programs, paste from the clipboard yourself.
-- **Android:** the app has been tested in an emulator, but not yet on a real phone.
 
 ## License
 
-[GPL-3.0-or-later](LICENSE), the same as tinyasr.
+Copyright 2026 Egor Shumov. Licensed under the [Apache License 2.0](LICENSE), the same as tinyasr and its models.
+
+The licenses of the libraries and models built into the programs are in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt). Pass this file on together with the programs: the Linux archive and the APK already contain it, and for Windows it is next to the `.exe` files. After changing dependencies or updating tinyasr, regenerate it with `npm run licenses`; `npm run lint` fails if it is out of date.

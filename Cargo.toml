@@ -5,9 +5,9 @@ members = ["crates/*"]
 exclude = ["tinyasr"]
 
 [workspace.package]
-version = "0.1.5"
+version = "0.1.6"
 edition = "2024"
-license = "GPL-3.0-or-later" # required by the tinyasr license
+license = "Apache-2.0"
 publish = false
 
 # The profile in tinyasr/Cargo.toml does not apply to a dependency. All the heavy work is inside that one crate,
