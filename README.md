@@ -54,7 +54,7 @@ Run the commands from the repository root. All builds end up in the `release` fo
 | Windows | `npm run build` | `voice-dictation_v0.1.0.exe`, the command-line `stt_v0.1.0.exe` and `THIRD-PARTY-LICENSES_v0.1.0.txt` |
 | Linux | `npm run build:linux` | `voice-dictation-linux-x86_64_v0.1.0.tar.gz` |
 | Android | `npm run build:android` | `voice-dictation-android_v0.1.0.apk` |
-| All of them, from Windows | `npm run release` | everything above |
+| All of them, from Windows | `npm run release` | everything above, a commit and a tag, see [Release](#release) |
 
 npm is only used to store the commands, so `npm install` is not needed. The commands themselves are in [package.json](package.json).
 
@@ -66,7 +66,16 @@ All platforms share the version from `package.json`. A git hook raises its last 
 git config core.hooksPath .githooks
 ```
 
-To raise another number, run `npm version minor --no-git-tag-version` (or `major`) and add `package.json` to the commit: the hook keeps a version that is already higher. `npm run release` empties the `release` folder first; the commands for a single platform leave earlier versions there.
+To raise another number, run `npm version minor --no-git-tag-version` (or `major`) and add `package.json` to the commit: the hook keeps a version that is already higher. The commands for a single platform leave earlier versions in the `release` folder.
+
+### Release
+
+`npm run release` empties the `release` folder, builds all platforms, commits and adds the tag `v<version>`, so that the files, the commit and the tag have the same version:
+
+- If there are changes in the folder, including new files, all of them go into the commit, and the version is raised before the build. On `master` the commit goes to a new branch, `chore/release-<version>`, for a pull request. Merge it with a merge commit: after a squash the tag would not be in `master`.
+- If everything is already committed, there is no new commit: the last one is built and tagged.
+
+If a build fails, or files change while it runs, there is no commit and no tag: fix the cause and run the command again. Nothing is pushed; at the end the command shows what to push. The built files are not in git, attach them to the release on GitHub.
 
 ### First step: tinyasr and the models
 

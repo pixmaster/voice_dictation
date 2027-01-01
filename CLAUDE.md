@@ -19,7 +19,7 @@ npm start                # the widget: cargo run --release -p stt-app
 npm run build            # Windows: voice-dictation.exe and stt.exe
 npm run build:linux      # through WSL, an archive; on Linux itself: bash scripts/build-linux.sh
 npm run build:android    # signed APK; needs ANDROID_HOME or android/local.properties, and the key password there
-npm run release          # empties release/, then all three in turn, from Windows; stops at the first failure
+npm run release          # empties release/, all three in turn, from Windows, then a commit and the tag v<version>
 npm run set:app          # Windows: installs the latest exe from release/ for the current user and adds it to startup
 npm test
 npm run lint             # clippy with -D warnings, cargo fmt --check and licenses -- --check
@@ -30,7 +30,7 @@ cargo run --release -p stt-cli -- -l ru recording.wav                           
 ```
 
 - The three builds put their results in `release/`, with the version in the file name. `target/release/` is cargo's own folder: `npm start` and the test build use it.
-- The version is in `package.json`. `.githooks/pre-commit` runs `scripts/bump-version.mjs`, which raises the patch number on every commit and copies the version to `Cargo.toml` and `Cargo.lock`; Gradle reads `package.json` itself. Do not raise it by hand, except for minor and major.
+- The version is in `package.json`. `.githooks/pre-commit` runs `scripts/bump-version.mjs`, which raises the patch number on every commit and copies the version to `Cargo.toml` and `Cargo.lock`; Gradle reads `package.json` itself. Do not raise it by hand, except for minor and major. `scripts/release.mjs` raises it the same way before the build, and the hook keeps it.
 - A running `voice-dictation.exe` blocks its own rebuild: close the program first.
 - Builds do not show warnings (`.cargo/config.toml`), because tinyasr has its own; check our code with `npm run lint`.
 - The `ui/` folder is embedded into the exe, so changes to HTML, CSS or JS need a rebuild.
