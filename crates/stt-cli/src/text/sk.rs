@@ -2,7 +2,7 @@ use super::Text;
 
 pub const TEXT: Text = Text {
     about: "Prepisuje zvukové súbory na text, úplne na tomto počítači",
-    files: "Zvukové súbory: wav, mp3, m4a, mp4, flac, ogg, mkv",
+    files: "Zvukové súbory: wav, mp3, m4a, mp4, flac, ogg, opus, mkv, webm",
     lang: "Jazyk (ru, en, uk, sk); auto: rozpoznať podľa nahrávky",
     model: "Iný model tinyasr namiesto vstavaných: názov súboru bez .tzf.gz",
     models_dir: "Priečinok s iným modelom; predvolene tinyasr/models",

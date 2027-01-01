@@ -138,7 +138,7 @@ npm run format    # fix formatting
 
 ## Transcribing files
 
-The command-line program `stt` transcribes existing recordings: wav, mp3, m4a, mp4, flac, ogg, mkv.
+The command-line program `stt` transcribes existing recordings: wav, mp3, m4a, mp4, flac, ogg, opus, mkv, webm.
 
 ```powershell
 release\stt_v0.1.0.exe -l ru recording.mp3

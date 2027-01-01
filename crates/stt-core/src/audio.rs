@@ -7,15 +7,17 @@ use anyhow::{Context, Result, bail};
 use rubato::audioadapter_buffers::direct::InterleavedSlice;
 use rubato::{Fft, FixedSync, Resampler};
 use symphonia::core::codecs::audio::AudioDecoderOptions;
+use symphonia::core::codecs::registry::CodecRegistry;
 use symphonia::core::errors::Error;
 use symphonia::core::formats::TrackType;
 use symphonia::core::formats::probe::Hint;
 use symphonia::core::io::MediaSourceStream;
+use symphonia_opus::OpusDecoder;
 
 use crate::SAMPLE_RATE;
 use crate::text::text;
 
-/// Reads a whole audio file (wav, mp3, m4a/mp4, flac, ogg, mkv/webm).
+/// Reads a whole audio file (wav, mp3, m4a/mp4, flac, ogg/opus, mkv/webm).
 pub fn load(path: &Path) -> Result<Vec<f32>> {
     let file = File::open(path).with_context(|| (text().cannot_open)(path))?;
     let mss = MediaSourceStream::new(Box::new(file), Default::default());
@@ -29,9 +31,8 @@ pub fn load(path: &Path) -> Result<Vec<f32>> {
     let track = format.default_track(TrackType::Audio).context(text().no_track)?;
     let track_id = track.id;
     let params = track.codec_params.as_ref().and_then(|p| p.audio()).context(text().no_codec_params)?;
-    let mut decoder = symphonia::default::get_codecs()
-        .make_audio_decoder(params, &AudioDecoderOptions::default())
-        .context(text().unknown_codec)?;
+    let mut decoder =
+        codecs().make_audio_decoder(params, &AudioDecoderOptions::default()).context(text().unknown_codec)?;
 
     let (mut mono, mut rate, mut buf) = (Vec::new(), 0, Vec::<f32>::new());
     while let Some(packet) = format.next_packet().context(text().read_failed)? {
@@ -57,6 +58,14 @@ pub fn load(path: &Path) -> Result<Vec<f32>> {
         bail!((text().no_sound)(path));
     }
     to_16k(mono, rate)
+}
+
+/// The decoders of symphonia and Opus, which symphonia itself does not have: messengers and browsers record in it.
+fn codecs() -> CodecRegistry {
+    let mut codecs = CodecRegistry::new();
+    symphonia::default::register_enabled_codecs(&mut codecs);
+    codecs.register_audio_decoder::<OpusDecoder>();
+    codecs
 }
 
 /// Appends the average of the channels to `out`.
@@ -85,6 +94,23 @@ mod tests {
         let mut out = Vec::new();
         downmix(&[1.0, 0.0, -0.5, 0.5], 2, &mut out);
         assert_eq!(out, [0.5, 0.0]);
+    }
+
+    /// Opus in ogg, as messengers record it. The file is a second of a 440 Hz tone at half level, encoded with opus-pure.
+    #[test]
+    fn reads_opus() {
+        let got = load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("testdata/tone_opus.ogg")).unwrap();
+        let rate = SAMPLE_RATE as usize;
+        assert!(got.len().abs_diff(rate) <= rate / 50, "{}", got.len());
+        let middle = &got[rate / 10..rate * 9 / 10]; // a whole number of periods
+        let (mut sin, mut cos) = (0.0, 0.0);
+        for (i, x) in middle.iter().enumerate() {
+            let phase = std::f64::consts::TAU * 440.0 * i as f64 / rate as f64;
+            sin += f64::from(*x) * phase.sin();
+            cos += f64::from(*x) * phase.cos();
+        }
+        let level = 2.0 * sin.hypot(cos) / middle.len() as f64;
+        assert!((level - 0.5).abs() < 0.02, "{level}");
     }
 
     /// After resampling, a 440 Hz tone is still a 440 Hz tone of the same loudness and length.

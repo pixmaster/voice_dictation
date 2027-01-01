@@ -2,7 +2,7 @@ use super::Text;
 
 pub const TEXT: Text = Text {
     about: "Transcribes audio files into text, entirely on this computer",
-    files: "Audio files: wav, mp3, m4a, mp4, flac, ogg, mkv",
+    files: "Audio files: wav, mp3, m4a, mp4, flac, ogg, opus, mkv, webm",
     lang: "Language (ru, en, uk, sk); auto: detect from the recording",
     model: "Another tinyasr model instead of the built-in ones: file name without .tzf.gz",
     models_dir: "Folder with the other model; tinyasr/models by default",
