@@ -2,6 +2,7 @@
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeViewFocused"
     android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagInputMethodEditor"
     android:canRetrieveWindowContent="true"
     android:description="@string/floating_button_about"
     android:settingsActivity="io.github.pixmaster.voicedictation.MainActivity" />

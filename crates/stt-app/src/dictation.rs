@@ -74,11 +74,7 @@ fn dictate(app: &AppHandle, engine: &Engine, commands: &Receiver<Command>) -> Re
     if said.trim().is_empty() {
         bail!(text().no_speech);
     }
-    paste::to_clipboard(&said)?;
-    if settings.paste {
-        paste::ctrl_v()?;
-    }
-    Ok(())
+    paste::deliver(&said, &settings)
 }
 
 /// Records until told to finish. If the microphone is disconnected, returns what has been recorded so far.

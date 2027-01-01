@@ -13,6 +13,8 @@
     <string name="auto">Определять (может ошибаться)</string>
     <string name="ui_language">Язык интерфейса</string>
     <string name="system_language">Как в системе</string>
+    <string name="trailing_space">Добавлять пробел в конце текста</string>
+    <string name="clipboard">Плавающая кнопка: использовать буфер обмена (текст остаётся в нём)</string>
     <string name="try_hint">Нажмите красную кнопку и скажите что-нибудь</string>
     <string name="allow">Разрешить</string>
     <string name="enable">Включить</string>

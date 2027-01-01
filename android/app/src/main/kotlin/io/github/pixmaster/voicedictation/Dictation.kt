@@ -66,7 +66,8 @@ class Dictation(private val context: Context, private val onState: (State) -> Un
                 val pcm = record(job) { post(job, State.Recording(it)) }
                 post(job, State.Processing)
                 Stt.load(uiLang, lang)
-                Stt.transcribe(pcm, lang).trim().ifEmpty { error(context.text(R.string.no_speech)) }
+                val said = Stt.transcribe(pcm, lang).trim().ifEmpty { error(context.text(R.string.no_speech)) }
+                if (Prefs(context).trailingSpace) "$said " else said
             }
             post(job, result.fold({ State.Done(it) }, { State.Failed(it.message ?: it.toString()) }))
         }

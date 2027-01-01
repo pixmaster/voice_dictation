@@ -20,7 +20,11 @@ The hotkey has two modes, which you switch in the settings:
 - **Press to start, press again to stop**, the default.
 - **Hold while speaking**: recording lasts as long as the keys are held. Clicking the button works as usual.
 
-The settings window also lets you choose the microphone, the key combination and the language. If pasting into the active field is turned off, the text is only copied to the clipboard. It also stays in the clipboard after pasting.
+The settings window also lets you choose the microphone, the key combination and the language, and how the text is inserted:
+
+- **Paste into the active field**, on by default. If it is off, the text is only copied to the clipboard.
+- **Use the clipboard**, on by default. The text is pasted with `Ctrl+V` and stays in the clipboard. If it is off, the program types the text instead, and the clipboard keeps what you had in it. Paragraphs are then joined into one line, because a typed line break is the Enter key, which sends the message in many chats. If typing fails, the text goes to the clipboard after all, so that it is not lost.
+- **Add a space at the end**, off by default. Useful when you dictate in several pieces.
 
 On first launch, the language of speech is the system language, or English if the program cannot recognize it. Automatic detection is also available, but it sometimes confuses Russian and Ukrainian, so it is better to choose the language explicitly.
 
@@ -36,6 +40,8 @@ There are two modes, both enabled on the app's main screen:
 
 - **Voice input**. A separate keyboard with a single red button. Open it with the keyboard switch key: it starts recording right away, inserts the text and returns to the previous keyboard. The microphone key in Gboard opens Google's voice typing, not this one.
 - **Floating button**. Stays above all apps and inserts text into the active field. It needs the accessibility service for that. If Android 13 or newer refuses to enable it, open the app info page for Voice Dictation in the phone settings and allow restricted settings in the ⋮ menu.
+
+On the same screen you can turn on a space at the end of the text. Voice input never uses the clipboard. The floating button does, but on Android 13 and newer you can turn this off; without an input field, the text still goes to the clipboard.
 
 The interface language is chosen on the same screen. The names of both modes in the phone settings always follow the system language.
 
@@ -164,8 +170,8 @@ On a Ryzen 7 8745HS with 4 threads, recognition runs about 100 times faster than
 
 ## Limitations
 
-- **Windows:** text cannot be pasted into programs running as administrator. It stays in the clipboard.
-- **Linux:** in a Wayland session, pasting only reaches programs running through XWayland. In other programs, paste from the clipboard yourself.
+- **Windows:** text cannot be inserted into programs running as administrator. It stays in the clipboard, but if the clipboard is turned off in the settings, the text is lost: Windows does not report the failure.
+- **Linux:** in a Wayland session, pasting only reaches programs running through XWayland. In other programs, paste from the clipboard yourself, and do not turn it off in the settings.
 
 ## License
 

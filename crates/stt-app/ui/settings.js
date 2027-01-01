@@ -32,6 +32,10 @@ async function load() {
 	options($("lang"), view.langs, settings.lang);
 	options($("ui_lang"), view.ui_langs, settings.ui_lang);
 	$("paste").checked = settings.paste;
+	// Without pasting, the clipboard is the only way to get the text.
+	$("clipboard").checked = settings.clipboard || !settings.paste;
+	$("clipboard").disabled = !settings.paste;
+	$("trailing_space").checked = settings.trailing_space;
 	$("mode").value = settings.hotkey_hold ? "hold" : "";
 	$("mode").disabled = !settings.hotkey;
 	if (capturing) return;
@@ -54,7 +58,8 @@ async function save(patch) {
 $("mic").addEventListener("change", (e) => save({ mic: mics.find((m) => m.id === e.target.value) ?? null }));
 $("lang").addEventListener("change", (e) => save({ lang: e.target.value }));
 $("ui_lang").addEventListener("change", (e) => save({ ui_lang: e.target.value }));
-$("paste").addEventListener("change", (e) => save({ paste: e.target.checked }));
+for (const id of ["paste", "clipboard", "trailing_space"])
+	$(id).addEventListener("change", (e) => save({ [id]: e.target.checked }));
 $("mode").addEventListener("change", (e) => save({ hotkey_hold: e.target.value === "hold" }));
 $("off").addEventListener("click", () => save({ hotkey: "" }));
 

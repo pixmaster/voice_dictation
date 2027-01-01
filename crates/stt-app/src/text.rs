@@ -40,6 +40,8 @@ pub struct Text {
     pub no_x11: &'static str,
     #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     pub no_latin_v: &'static str,
+    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+    pub no_free_keys: &'static str,
     pub ui: Ui,
 }
 
@@ -71,6 +73,8 @@ pub struct Ui {
     pub mode_hold: &'static str,
     pub speech_language: &'static str,
     pub paste: &'static str,
+    pub clipboard: &'static str,
+    pub trailing_space: &'static str,
     pub ui_language: &'static str,
     pub saved: &'static str,
 }

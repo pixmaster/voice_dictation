@@ -52,6 +52,12 @@
             </LinearLayout>
         </LinearLayout>
 
+        <CheckBox android:id="@+id/trailing_space" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/trailing_space" />
+
+        <CheckBox android:id="@+id/clipboard" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp" android:text="@string/clipboard" />
+
         <io.github.pixmaster.voicedictation.MicButton android:id="@+id/mic"
             android:layout_width="160dp" android:layout_height="160dp" android:layout_gravity="center_horizontal" />
 

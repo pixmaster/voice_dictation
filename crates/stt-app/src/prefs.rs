@@ -43,7 +43,8 @@ pub fn open(app: &AppHandle) {
         }
         let built = WebviewWindowBuilder::new(&app, WINDOW, WebviewUrl::App("settings.html".into()))
             .title(text().settings_title)
-            .inner_size(480.0, 490.0)
+            // Wide enough for one line per setting in every language: otherwise the rows jump when it is switched.
+            .inner_size(640.0, 490.0)
             .min_inner_size(360.0, 300.0)
             .maximizable(false)
             .focused(!cfg!(feature = "fake-mic"))

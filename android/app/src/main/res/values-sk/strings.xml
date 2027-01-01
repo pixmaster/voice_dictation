@@ -13,6 +13,8 @@
     <string name="auto">Rozpoznať (môže sa pomýliť)</string>
     <string name="ui_language">Jazyk rozhrania</string>
     <string name="system_language">Podľa systému</string>
+    <string name="trailing_space">Pridať medzeru na koniec textu</string>
+    <string name="clipboard">Plávajúce tlačidlo: používať schránku (text v nej zostane)</string>
     <string name="try_hint">Ťuknite na červené tlačidlo a niečo povedzte</string>
     <string name="allow">Povoliť</string>
     <string name="enable">Zapnúť</string>

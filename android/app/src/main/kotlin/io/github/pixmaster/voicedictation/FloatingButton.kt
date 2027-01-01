@@ -9,6 +9,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
+import android.os.Build
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.ViewConfiguration
@@ -121,15 +122,27 @@ class FloatingButton : AccessibilityService() {
     }
 
     private fun insert(text: String) {
+        if (!Prefs(this).clipboard && type(text)) return
         getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
         val field = findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.isEditable }
         if (field?.performAction(AccessibilityNodeInfo.ACTION_PASTE) != true) toast(text(R.string.copied))
     }
 
+    /** Inserts like a keyboard, past the clipboard. Returns false if there is no field to insert into. */
+    private fun type(text: String): Boolean {
+        if (!CAN_TYPE) return false
+        val method = inputMethod?.takeIf { it.currentInputStarted } ?: return false
+        val field = method.currentInputConnection ?: return false
+        field.commitText(text, 1, null)
+        return true
+    }
+
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
 
-    private companion object {
-        const val CHANNEL = "recording"
-        const val SIZE_DP = 64
+    companion object {
+        /** Before Android 13 an accessibility service can insert text only through the clipboard. */
+        val CAN_TYPE = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+        private const val CHANNEL = "recording"
+        private const val SIZE_DP = 64
     }
 }

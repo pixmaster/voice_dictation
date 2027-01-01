@@ -29,6 +29,7 @@ pub const TEXT: Text = Text {
     paste_blocked: "Windows blocked pasting, the text is in the clipboard",
     no_x11: "no access to X11, the text is in the clipboard",
     no_latin_v: "no keyboard layout has a Latin V, the text is in the clipboard",
+    no_free_keys: "no free keys on the keyboard to type with, the text is in the clipboard",
 
     ui: Ui {
         lang: "en",
@@ -55,7 +56,9 @@ pub const TEXT: Text = Text {
         mode_hold: "Hold while speaking",
         speech_language: "Speech language",
         paste: "Paste the text into the active field right away",
+        clipboard: "Use the clipboard (the text stays in it)",
+        trailing_space: "Add a space at the end of the text",
         ui_language: "Interface language",
-        saved: "Changes are saved immediately. The text always stays in the clipboard.",
+        saved: "Changes are saved immediately.",
     },
 };

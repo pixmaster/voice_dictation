@@ -65,7 +65,8 @@ To add a language of speech: `embedded::MODELS` (and `embedded::file` for a new 
 The button (`toggle`) and the hotkey send a `dictation::Command` into a channel. A single worker thread owns the `Engine` and the microphone and takes the command through recording, recognition, clipboard and pasting. Windows receive the events `state`, `level` and `settings`.
 
 - **Focus.** The button window is `focusable: false`: the cursor stays in the user's field, so that is where `Ctrl+V` goes. Any change that makes the window take focus breaks pasting.
-- **Pasting.** `paste::ctrl_v` first waits until Ctrl, Alt, Shift and Win are released, otherwise a different combination would be sent instead of `Ctrl+V`.
+- **Inserting.** `paste::deliver` pastes through the clipboard or, with `Settings::clipboard` off, types the text. Both first wait until Ctrl, Alt, Shift and Win are released, otherwise a different combination would be sent.
+- **Typing in X11** (`paste/linux.rs`) lends the characters to keys that have no symbol, two per key. Programs look the symbol up late, so it must stay for a while after the key press.
 - **Hotkey modes.** Normal: a press sends `Toggle`. Hold (`hotkey_hold`): a press sends `Start`, a release sends `Stop`. On Windows, `hotkey/repeats.rs` installs a keyboard hook during the hold and swallows auto-repeat; without it, the letter of the combination is typed into the field when Ctrl or Alt is released first. X11 does not need this.
 - **Settings** are changed only through `prefs::update`, which saves the file and updates the menu and windows. Do not hold the settings mutex while the menu is being updated: that update waits for the main thread.
 - **The settings window** is created in a separate thread. Creating it inside a menu handler hangs WebView2.
@@ -75,7 +76,7 @@ The button (`toggle`) and the hotkey send a `dictation::Command` into a channel.
 ### Android
 
 - `VoiceInput`: an input method (IME). It starts recording on its own, inserts the text and returns to the previous keyboard.
-- `FloatingButton`: an accessibility service with a button above other apps. While recording it becomes a foreground service of type `microphone`; it inserts text through the clipboard and `ACTION_PASTE`.
+- `FloatingButton`: an accessibility service with a button above other apps. While recording it becomes a foreground service of type `microphone`; it inserts text through the clipboard and `ACTION_PASTE` or, on Android 13 and newer, through the service's own input connection. That connection appears when a field is opened while the service is already running.
 - Shared recording and recognition are in `Dictation`, calls into Rust in `Stt`.
 - `release/` gets only the release APK, for phones. The debug APK, with x86_64 for the emulator, is built with `gradlew assembleDebug` and stays in `android/app/build/`.
 - The internet permission is absent on purpose. AndroidX and Compose are not used.

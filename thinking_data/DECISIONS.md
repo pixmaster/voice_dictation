@@ -6,10 +6,15 @@ This file describes the present: when a decision changes, correct it here instea
 
 ## Purpose and platforms
 
-- **Dictation into any program, not an editor of transcripts.** The button stays above all windows and never takes focus; the text goes to the clipboard and, if enabled, straight into the active field. Check every interface decision against this scenario.
+- **Dictation into any program, not an editor of transcripts.** The button stays above all windows and never takes focus; the text goes straight into the active field, through the clipboard or past it, or only to the clipboard. Check every interface decision against this scenario.
 - **Windows, Linux and Android are equally important.** Android has two modes, voice input (IME) and the floating button, in native code in `android/`.
 - **Android 12 is the oldest supported version** (`minSdk` 31). The floating button uses functions that appeared only in Android 11, without a replacement for older versions.
 - **The hotkey has two modes:** press to start and press again to stop, or hold while speaking.
+- **The clipboard can be left alone,** but using it is the default: every program understands `Ctrl+V`, while some ignore typed characters. Past the clipboard, the text is typed (`SendInput` with Unicode on Windows, XTest on Linux, the input connection of the accessibility service on Android), not pasted with the old contents put back afterwards: nobody reports when the program has read the clipboard, and not every kind of contents can be restored.
+- **If inserting past the clipboard fails, the text goes to the clipboard** with a message: losing what was said is worse than a changed clipboard.
+- **Typed text is one line on the computer.** The model splits long speech into paragraphs, and a typed line break is Enter, which sends the message in a chat. On Android line breaks stay: there the text is inserted, not typed.
+- **On Android 12 the floating button always uses the clipboard,** and the setting is hidden. The only other way there, `ACTION_SET_TEXT`, replaces the whole field and would spoil passwords and formatting.
+- **The space at the end is off by default,** so the text is exactly what was said.
 - **The models are built into the programs** on all platforms, so a single file works from any folder. The cost is about 72 MB in each program, including `stt`: every model with its languages is about 32 MB.
 - **Opus is decoded by `symphonia-opus`,** because symphonia itself has no Opus decoder, and voice messages and browser recordings are in Opus. It is pure Rust: `symphonia-adapter-libopus` would need cmake and a C compiler on all three platforms. The crate is young, so its output was compared with an independent decoder, `opus-pure`, on a real recording of 155 s: the difference is at most 3e-5 (SNR 128 dB). If symphonia gets its own decoder, use that one.
 - **Every commit raises the patch version**, the same for all platforms, as in the author's project `lang-cards`. No husky: the project has no npm dependencies, so the hook is turned on with `core.hooksPath`.

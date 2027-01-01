@@ -1,7 +1,9 @@
-// Checks the Android app in the emulator: language by the system one, switching it in the app, and the services that
-// keep running meanwhile. Takes about 100 seconds, a third of them to start the emulator.
+// Checks the Android app in the emulator: language by the system one, switching it in the app, the services that
+// keep running meanwhile, and inserting through the clipboard and past it. Takes 2 to 3 minutes, 40 seconds of them
+// to start the emulator. Speech is downloaded by measure-accuracy.mjs, without it that part is skipped.
 //   cd android && .\gradlew assembleDebug
-//   node thinking_data/scripts/check-android.mjs [AVD name]
+//   node thinking_data/scripts/check-android.mjs [AVD name] [--inserting]
+// With --inserting only the last part runs, about a minute and a half.
 // Starts its own emulator without a window and with -read-only: nothing is left in the AVD, and a connected phone is
 // not touched. Needs an AVD with Android 13 or newer (`cmd locale`) and a 1080x2400 screen.
 // Screenshots: target/check/android-*.png; the services are not read by the script, so look at them.
@@ -59,6 +61,11 @@ const tap = ([x, y]) => sh(`input tap ${x} ${y}`);
 const screenshot = (name) => writeFileSync(join(out, name), adb("exec-out", "screencap", "-p"));
 const back = () => sh("input keyevent BACK");
 
+async function until(what, condition) {
+	for (const end = performance.now() + 20_000; performance.now() < end; await sleep(100)) if (condition()) return;
+	throw new Error(`waited 20 s for: ${what}`);
+}
+
 async function open() {
 	sh(`am start -W -n ${APP}/.MainActivity`);
 	await sleep(500);
@@ -66,7 +73,7 @@ async function open() {
 
 async function startEmulator() {
 	const emulator = join(sdk, "emulator/emulator");
-	const avd = process.argv[2] ?? execFileSync(emulator, ["-list-avds"]).toString().trim().split(/\s+/)[0];
+	const avd = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? execFileSync(emulator, ["-list-avds"]).toString().trim().split(/\s+/)[0];
 	const flags = ["-port", PORT, "-no-window", "-no-audio", "-no-boot-anim", "-read-only", "-no-snapshot-save"];
 	const child = spawn(emulator, ["-avd", avd, ...flags.map(String)], { stdio: "ignore" });
 	for (let i = 0; i < 120; i++) {
@@ -80,7 +87,8 @@ async function startEmulator() {
 	throw new Error(`the emulator did not start: ${avd}`);
 }
 
-const saved = (name) => sh(`run-as ${APP} cat ${PREFS}`).match(`name="${name}">(\\w*)`)?.[1];
+/** A string or a yes/no value. */
+const saved = (name) => sh(`run-as ${APP} cat ${PREFS}`).match(`name="${name}"(?:>| value=")(\\w*)`)?.[1];
 
 /** Replaces the microphone. [sound]: 16 kHz, mono, f32. */
 function setSound(sound) {
@@ -91,12 +99,21 @@ function setSound(sound) {
 }
 const SILENCE = Buffer.alloc(64_000); // one second
 
-/** Slovak needs the second model. The recording is downloaded by measure-accuracy.mjs. */
-async function checkSlovakSpeech(list) {
-	const recording = join(out, "fleurs/sk/test/10051555811813730705.wav");
-	if (!existsSync(recording)) return console.log("     no recording, run measure-accuracy.mjs sk: Slovak speech is skipped");
+/** Returns false if the recording has not been downloaded. */
+function setSpeech(lang, name) {
+	const recording = join(out, `fleurs/${lang}/test/${name}.wav`);
+	if (!existsSync(recording)) {
+		console.log(`     no recording, run measure-accuracy.mjs ${lang}: this speech is skipped`);
+		return false;
+	}
 	const wav = readFileSync(recording);
 	setSound(wav.subarray(wav.indexOf("data") + 8));
+	return true;
+}
+
+/** Slovak needs the second model. */
+async function checkSlovakSpeech(list) {
+	if (!setSpeech("sk", "10051555811813730705")) return;
 	tap(list.find((n) => n.id === "mic").at);
 	let heard = "";
 	for (let i = 0; i < 10 && !heard.includes("Madagaskar"); i++) {
@@ -182,6 +199,70 @@ async function checkServices(list) {
 	check("the language of speech is the same", saved("lang") === "en", saved("lang"));
 }
 
+/**
+ * The floating button: A goes through the clipboard, B past it. Then "paste" has to bring A again, because the
+ * clipboard was not touched. Without a field, B still goes to the clipboard, so the last "paste" brings B.
+ */
+async function checkInserting() {
+	const [A, B] = ["10233995782544396174", "10969774925516121312"];
+	sh("settings put secure accessibility_enabled 0; settings delete secure enabled_accessibility_services; ime reset");
+	sh(`am force-stop ${APP}; run-as ${APP} rm -f ${PREFS}`);
+	sh(`cmd locale set-app-locales ${APP} --user 0 --locales en-US`);
+	if (!setSpeech("en", A)) return;
+	await open();
+	const list = nodes();
+	const at = (id) => list.find((n) => n.id === id).at;
+	tap(at("trailing_space"));
+	sh(`settings put secure enabled_accessibility_services ${APP}/${APP}.FloatingButton`);
+	sh("settings put secure accessibility_enabled 1");
+	const density = Number(sh("wm density").match(/\d+/g).pop()) / 160;
+	const [x, y] = [1080 - 32 * density, 2400 / 3 + 32 * density].map(Math.round);
+	const ready = () => {
+		const pixel = 16 + ((y + Math.round(22 * density)) * 1080 + x) * 4; // below the icon
+		return adb("exec-out", "screencap").subarray(pixel, pixel + 3).toString("hex") === "d92d2d"; // R.color.idle
+	};
+	const keyboard = () => /mImeWindowVis=(0x)?[1-9]/.test(sh("dumpsys input_method"));
+	/** The cursor stays in the field. Before the keyboard is fully visible, "back" would close the app. */
+	const hideKeyboard = async () => {
+		await sleep(1000);
+		back();
+		await until("no keyboard", () => !keyboard());
+	};
+	const dictate = async () => {
+		await until("the button is ready", ready);
+		tap([x, y]);
+		await until("the recording starts", () => !ready());
+		await until("the text is inserted", ready);
+	};
+	await until("the button appears", ready); // the service gets a field only if it is running when the field is opened
+	tap(at("text"));
+	await until("keyboard", keyboard);
+	await hideKeyboard();
+	const front = sh("dumpsys activity activities | grep -m1 ResumedActivity");
+	if (!front.includes(APP)) throw new Error(`the app is not on the screen: ${front}`);
+	const paste = () => sh("input keyevent PASTE");
+	await dictate();
+	tap(at("clipboard"));
+	await sleep(500);
+	check("saved", saved("clipboard") === "false" && saved("trailing_space") === "true", [saved("clipboard"), saved("trailing_space")]);
+	setSpeech("en", B);
+	await dictate();
+	paste();
+	sh("input keyevent HOME");
+	await sleep(1000);
+	await dictate();
+	screenshot("android-5-no-field.png");
+	await open();
+	await sleep(1500);
+	if (keyboard()) await hideKeyboard(); // it covers the field
+	const field = () => nodes().find((n) => n.id === "text");
+	await until("the field", field); // at first Android shows what was copied above the app
+	paste();
+	await sleep(500);
+	const { text } = field();
+	check("A, B, A, B, with spaces", /^(Many people .*\.) (This is .*\.) \1 \2 $/.test(text), text);
+}
+
 if (!existsSync(apk)) {
 	console.log("No APK. The command is at the top of this script.");
 	process.exit(2);
@@ -196,12 +277,14 @@ try {
 	adb("install", "-r", "-g", apk);
 	console.log(seconds(), "the app is installed");
 	setSound(SILENCE);
-	await checkServices(await checkScreen());
+	if (!process.argv.includes("--inserting")) await checkServices(await checkScreen());
+	await checkInserting();
 	const crashes = sh(`logcat -d -b crash | grep -A8 ${APP}`);
 	check("no crashes", crashes === "", crashes);
 } catch (e) {
 	failed++;
 	console.log("FAIL", e.message);
+	screenshot("android-failed.png");
 } finally {
 	const exited = new Promise((r) => emulator.once("exit", r));
 	adb("emu", "kill");

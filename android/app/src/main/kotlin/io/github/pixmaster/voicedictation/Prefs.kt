@@ -17,6 +17,16 @@ class Prefs(context: Context) {
         get() = store.getString("ui_lang", null).orEmpty()
         set(value) = store.edit().putString("ui_lang", value).apply()
 
+    /** The floating button inserts through the clipboard. Otherwise the clipboard keeps what it had. */
+    var clipboard: Boolean
+        get() = store.getBoolean("clipboard", true)
+        set(value) = store.edit().putBoolean("clipboard", value).apply()
+
+    /** End the text with a space, so that the next dictation does not stick to it. */
+    var trailingSpace: Boolean
+        get() = store.getBoolean("trailing_space", false)
+        set(value) = store.edit().putBoolean("trailing_space", value).apply()
+
     /** Position of the floating button, pixels. */
     var position: Pair<Int, Int>?
         get() = if (store.contains("x")) store.getInt("x", 0) to store.getInt("y", 0) else null

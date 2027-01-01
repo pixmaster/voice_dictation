@@ -5,6 +5,7 @@ Only what is open: remove a task when it is done. Decisions and their reasons ar
 ## Waiting for the author
 
 - **The Slovak texts.** Have someone who speaks Slovak read them: `text/sk.rs` in three crates and `res/values-sk`.
+- **Typing past the clipboard on Windows.** Try it in the programs you use (messenger, browser, editor, terminal): a test would take the focus, so only the settings are checked automatically. On Linux and Android it is checked in full.
 
 ## Decided not to do
 

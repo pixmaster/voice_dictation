@@ -15,6 +15,11 @@ pub struct Settings {
     pub lang: String,
     /// Insert the text into the active field, not just the clipboard.
     pub paste: bool,
+    /// Insert through the clipboard. Otherwise the text is typed, and the clipboard keeps what it had.
+    /// Without `paste` the clipboard is the only way out, so this has no effect.
+    pub clipboard: bool,
+    /// End the text with a space, so that the next dictation does not stick to it.
+    pub trailing_space: bool,
     /// The selected microphone. `None`: the system default.
     pub mic: Option<Microphone>,
     /// Global hotkey, for example `Ctrl+Alt+D`. An empty string means it is off.
@@ -32,6 +37,8 @@ impl Default for Settings {
         Settings {
             lang: speech_lang(&i18n::system_code()).into(),
             paste: true,
+            clipboard: true,
+            trailing_space: false,
             mic: None,
             hotkey: "Ctrl+Alt+D".into(),
             hotkey_hold: false,
@@ -107,6 +114,8 @@ mod tests {
         let s = Settings {
             lang: "uk".into(),
             paste: false,
+            clipboard: false,
+            trailing_space: true,
             mic: Some(Microphone { id: "wasapi:{1}".into(), name: "Микрофон".into() }),
             hotkey: String::new(),
             hotkey_hold: true,

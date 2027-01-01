@@ -16,6 +16,8 @@
     <string name="auto">Detect (may be wrong)</string>
     <string name="ui_language">Interface language</string>
     <string name="system_language">Same as the system</string>
+    <string name="trailing_space">Add a space at the end of the text</string>
+    <string name="clipboard">Floating button: use the clipboard (the text stays in it)</string>
     <string name="try_hint">Tap the red button and say something</string>
     <string name="allow">Allow</string>
     <string name="enable">Turn on</string>

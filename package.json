@@ -1,6 +1,6 @@
 {
   "name": "voice_dictation",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Dictation into any program: record, recognize on the device, insert the text",
   "author": {
     "name": "Egor Shumov",

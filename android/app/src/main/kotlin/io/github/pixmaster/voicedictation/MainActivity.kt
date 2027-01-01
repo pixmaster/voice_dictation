@@ -14,6 +14,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.Spinner
 import android.widget.Toast
@@ -40,6 +41,9 @@ class MainActivity : Activity() {
             prefs.uiLang = it
             recreate()
         }
+        check(R.id.trailing_space, prefs.trailingSpace) { prefs.trailingSpace = it }
+        check(R.id.clipboard, prefs.clipboard) { prefs.clipboard = it }
+        if (!FloatingButton.CAN_TYPE) findViewById<View>(R.id.clipboard).visibility = View.GONE
 
         val button = findViewById<MicButton>(R.id.mic)
         val text = findViewById<EditText>(R.id.text)
@@ -84,6 +88,11 @@ class MainActivity : Activity() {
         val button = findViewById<Button>(id)
         button.setText(if (on) R.string.enabled else action)
         button.isEnabled = !on || id != R.id.allow_mic
+    }
+
+    private fun check(id: Int, on: Boolean, onChange: (Boolean) -> Unit) = findViewById<CheckBox>(id).run {
+        isChecked = on
+        setOnCheckedChangeListener { _, checked -> onChange(checked) }
     }
 
     /** Fills a list with [items], code to name. [onChange] receives the code of a newly chosen one. */

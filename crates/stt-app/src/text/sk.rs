@@ -29,6 +29,7 @@ pub const TEXT: Text = Text {
     paste_blocked: "Windows zablokoval vloženie, text je v schránke",
     no_x11: "X11 nie je dostupný, text je v schránke",
     no_latin_v: "žiadne rozloženie klávesnice nemá latinské V, text je v schránke",
+    no_free_keys: "na klávesnici nie sú voľné klávesy na písanie, text je v schránke",
 
     ui: Ui {
         lang: "sk",
@@ -55,7 +56,9 @@ pub const TEXT: Text = Text {
         mode_hold: "Držať počas hovorenia",
         speech_language: "Jazyk reči",
         paste: "Hneď vložiť text do aktívneho poľa",
+        clipboard: "Používať schránku (text v nej zostane)",
+        trailing_space: "Pridať medzeru na koniec textu",
         ui_language: "Jazyk rozhrania",
-        saved: "Zmeny sa ukladajú hneď. Text vždy zostane v schránke.",
+        saved: "Zmeny sa ukladajú hneď.",
     },
 };

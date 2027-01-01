@@ -1,5 +1,6 @@
-// Checks the widget on Windows through CDP, without touching the mouse, focus or clipboard: interface languages,
-// saving the settings, error messages, a recording of silence. Takes about 5 seconds. Needs a test build:
+// Checks the widget on Windows through CDP, without touching the mouse, focus or clipboard: interface languages and
+// the layout in each of them, saving the settings, error messages, a recording of silence. Takes about 5 seconds.
+// Needs a test build:
 //   TAURI_CONFIG='{"identifier":"io.github.pixmaster.voicedictation.test"}' cargo build --release -p stt-app --features fake-mic
 //   node thinking_data/scripts/check-widget.mjs
 // Screenshots: target/check/widget-*.png
@@ -119,8 +120,19 @@ const hint = `document.getElementById("b").title`;
 const state = (kind) => `document.getElementById("b").dataset.state === "${kind}"`;
 const language = "document.documentElement.lang";
 const fits = "document.documentElement.scrollHeight <= innerHeight";
+/** How far down each control is: the same in every language, or the window jumps when the language is switched. */
+const places = `[...document.querySelectorAll("select, button, input, p.hint")].map((e) => Math.round(e.getBoundingClientRect().top)).join(" ")`;
+/** The width at which the check boxes and the hotkey modes fit in one line. */
+const needed = `(() => {
+	const lines = [...document.querySelectorAll(".check"), document.getElementById("mode")];
+	lines.forEach((e) => (e.style.cssText = "width: max-content; white-space: nowrap"));
+	const right = Math.max(...lines.map((e) => e.getBoundingClientRect().right));
+	lines.forEach((e) => (e.style.cssText = ""));
+	return Math.ceil(right + parseFloat(getComputedStyle(document.body).paddingRight));
+})()`;
 const labels = `[...document.querySelectorAll("label, button, option, p.hint")].map((e) => e.textContent.trim()).join(" | ")`;
-const saved = () => JSON.parse(readFileSync(file, "utf8")).ui_lang;
+const saved = (name = "ui_lang") => JSON.parse(readFileSync(file, "utf8"))[name];
+const box = (id) => `((e) => (e.checked ? "on" : "off") + (e.disabled ? ", disabled" : ""))(document.getElementById("${id}"))`;
 const choose = (code, list = "ui_lang") =>
 	`{ const s = document.getElementById("${list}"); s.value = "${code}"; s.dispatchEvent(new Event("change")); }`;
 const saveHotkey = (keys) =>
@@ -136,6 +148,7 @@ async function checkAll() {
 	const speech = await settings.run(`document.getElementById("lang").value`);
 	check("language of speech", speech, first === "en" ? /^(en|uk)$/ : first);
 
+	let same;
 	for (const [code, idle, label] of [
 		["ru", /^Нажмите и говорите/, "Запись"],
 		["sk", /^Kliknite a hovorte/, "Nahrávať"],
@@ -150,23 +163,41 @@ async function checkAll() {
 		check("button label", await button.run(`document.getElementById("b").ariaLabel`), label);
 		check("everything has a text", await settings.run(labels), /^(?!.*\| \|)(?!.*undefined)/);
 		check("fits without scrolling", await settings.run(fits), true);
+		const [width, need] = [await settings.run("innerWidth"), await settings.run(needed)];
+		check(`lines are not wrapped, ${need} of ${width} px`, need <= width, true);
+		check("nothing moves up or down", await settings.run(places), (same ??= await settings.run(places)));
 		check("saved", saved(), code);
 		await settings.screenshot(`widget-${code}.png`);
 	}
+
+	console.log("# how the text is inserted");
+	const click = async (id, shown) => {
+		await settings.run(`document.getElementById("${id}").click()`);
+		await until(shown, async () => (await settings.run(box("clipboard"))) === shown);
+		await until(`${id} is saved`, async () => saved(id) === (await settings.run(`document.getElementById("${id}").checked`)));
+	};
+	check("clipboard", await settings.run(box("clipboard")), "on");
+	check("space at the end", await settings.run(box("trailing_space")), "off");
+	await click("trailing_space", "on");
+	await click("clipboard", "off");
+	await click("paste", "on, disabled"); // nothing else is left to get the text
+	check("the choice is remembered", saved("clipboard"), false);
+	await click("paste", "off");
+	check("saved", `${saved("paste")} ${saved("clipboard")} ${saved("trailing_space")}`, "true false true");
 
 	console.log("# messages from Rust, in English");
 	check("hotkey that types", await settings.run(saveHotkey("Shift+D")), /^add Ctrl/);
 	check("reserved hotkey", await settings.run(saveHotkey("Ctrl+V")), /needs Ctrl\+V/);
 	await settings.run(choose("sk", "lang")); // another model, it loads during the recording
 	const [x, y] = await button.run("[innerWidth / 2, innerHeight / 2]");
-	const click = async () => {
+	const press = async () => {
 		for (const type of ["mousePressed", "mouseReleased"])
 			await button.send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: 1, clickCount: 1 });
 	};
-	await click();
+	await press();
 	await until("recording", () => button.run(state("recording")));
 	check("recording", await button.run(hint), /^Recording/);
-	await click();
+	await press();
 	await until("result", () => button.run(state("error")));
 	check("silence", await button.run(hint), "no speech recognized");
 	await stop();
